@@ -1,5 +1,5 @@
-//! Video endpoints: details, update, delete, listing, uploads from files and
-//! URLs, clipping, storage usage and signed tokens.
+//! Video endpoints: details, update, delete, listing, uploads from files and URLs, clipping,
+//! storage usage and signed tokens.
 
 use std::collections::{HashSet, VecDeque};
 use std::fmt;
@@ -34,8 +34,8 @@ pub struct Videos<'a> {
 
 /// A video stored in Cloudflare Stream.
 ///
-/// All fields are optional because the API marks them optional. Timestamps
-/// are RFC 3339 strings as returned by the API.
+/// All fields are optional because the API marks them optional. Timestamps are RFC 3339 strings as
+/// returned by the API.
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
@@ -48,13 +48,12 @@ pub struct Video {
     pub creator: Option<String>,
     /// Processing status.
     pub status: Option<VideoStatus>,
-    /// `true` once the video can be played. Lower quality levels can still be
-    /// encoding; see [`VideoStatus::pct_complete`].
+    /// `true` once the video can be played. Lower quality levels can still be encoding; see
+    /// [`VideoStatus::pct_complete`].
     pub ready_to_stream: Option<bool>,
     /// When the video became playable.
     pub ready_to_stream_at: Option<String>,
-    /// Duration in seconds, or `-1` while unknown. See
-    /// [`duration`](Self::duration).
+    /// Duration in seconds, or `-1` while unknown. See [`duration`](Self::duration).
     pub duration: Option<f64>,
     /// Dimensions of the uploaded file.
     pub input: Option<VideoInput>,
@@ -123,20 +122,18 @@ impl Video {
 pub struct VideoStatus {
     /// The processing state.
     pub state: Option<VideoState>,
-    /// Encoding progress from `0` to `100`, as sent by the API (a string).
-    /// See [`percent_complete`](Self::percent_complete).
+    /// Encoding progress from `0` to `100`, as sent by the API (a string). See
+    /// [`percent_complete`](Self::percent_complete).
     pub pct_complete: Option<String>,
-    /// A machine-readable reason when `state` is `error`, such as
-    /// `ERR_NON_VIDEO`. The API sends an empty string otherwise; see
-    /// [`error_reason`](Self::error_reason).
+    /// A machine-readable reason when `state` is `error`, such as `ERR_NON_VIDEO`. The API sends an
+    /// empty string otherwise; see [`error_reason`](Self::error_reason).
     pub error_reason_code: Option<String>,
     /// A human-readable (English) reason when `state` is `error`.
     pub error_reason_text: Option<String>,
 }
 
 impl VideoStatus {
-    /// Encoding progress from `0.0` to `100.0`, parsed from
-    /// [`pct_complete`](Self::pct_complete).
+    /// Encoding progress from `0.0` to `100.0`, parsed from [`pct_complete`](Self::pct_complete).
     ///
     /// ```
     /// let status: cf_stream::VideoStatus =
@@ -194,8 +191,7 @@ pub enum VideoState {
     Unknown,
 }
 
-/// Whether a video was uploaded or recorded from a live stream, for
-/// [`ListVideosRequest::kind`].
+/// Whether a video was uploaded or recorded from a live stream, for [`ListVideosRequest::kind`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
 #[non_exhaustive]
@@ -303,8 +299,8 @@ impl<'a> Videos<'a> {
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`](crate::Error::InvalidInput) if the changes can't be serialized; otherwise as for any API call
-    /// (see [Errors and retries](crate#errors-and-retries)).
+    /// [`Error::InvalidInput`](crate::Error::InvalidInput) if the changes can't be serialized;
+    /// otherwise as for any API call (see [Errors and retries](crate#errors-and-retries)).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -339,16 +335,14 @@ impl<'a> Videos<'a> {
     /// # Ok(()) }
     /// ```
     pub async fn delete(&self, id: &VideoId) -> Result<()> {
-        // API quirk: answers 200 with an empty body (no envelope); see
-        // `envelope::check`.
+        // API quirk: answers 200 with an empty body (no envelope); see `envelope::check`.
         let request = ApiRequest::new(Method::DELETE, [id.as_str()]);
         self.client.inner.empty(request).await
     }
 
-    /// Lists videos, newest first, up to 1000 per request. Configure the
-    /// request with the returned builder; use
-    /// [`list_all`](Self::list_all) or [`ListVideosRequest::into_stream`] to
-    /// get every video.
+    /// Lists videos, newest first, up to 1000 per request. Configure the request with the returned
+    /// builder; use [`list_all`](Self::list_all) or [`ListVideosRequest::into_stream`] to get every
+    /// video.
     ///
     /// `GET /accounts/{account_id}/stream`
     ///
@@ -386,8 +380,8 @@ impl<'a> Videos<'a> {
         }
     }
 
-    /// Streams every video, newest first. To set filters, build the request
-    /// with [`list`](Self::list) and call [`ListVideosRequest::into_stream`].
+    /// Streams every video, newest first. To set filters, build the request with
+    /// [`list`](Self::list) and call [`ListVideosRequest::into_stream`].
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -400,13 +394,12 @@ impl<'a> Videos<'a> {
         self.list().into_stream()
     }
 
-    /// Starts a basic upload of a video file (at most 200 MB). Larger files
-    /// need a resumable [tus upload](crate::DirectUploads::create_tus).
+    /// Starts a basic upload of a video file (at most 200 MB). Larger files need a resumable [tus
+    /// upload](crate::DirectUploads::create_tus).
     ///
     /// `POST /accounts/{account_id}/stream` (multipart/form-data)
     ///
-    /// Basic uploads don't accept settings; apply them afterwards with
-    /// [`update`](Self::update).
+    /// Basic uploads don't accept settings; apply them afterwards with [`update`](Self::update).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -424,8 +417,8 @@ impl<'a> Videos<'a> {
         }
     }
 
-    /// Asks Cloudflare to download a video from a URL. The server must be
-    /// publicly reachable and support `HEAD` and range requests.
+    /// Asks Cloudflare to download a video from a URL. The server must be publicly reachable and
+    /// support `HEAD` and range requests.
     ///
     /// `POST /accounts/{account_id}/stream/copy`
     ///
@@ -448,8 +441,7 @@ impl<'a> Videos<'a> {
         }
     }
 
-    /// Creates a new video from part of an existing one, between
-    /// `start_secs` and `end_secs`.
+    /// Creates a new video from part of an existing one, between `start_secs` and `end_secs`.
     ///
     /// `POST /accounts/{account_id}/stream/clip`
     ///
@@ -489,15 +481,13 @@ impl<'a> Videos<'a> {
         }
     }
 
-    /// Asks Cloudflare to create a signed playback token for a video that
-    /// requires signed URLs. The token replaces the video ID in playback
-    /// URLs (see [`Delivery`](crate::Delivery)).
+    /// Asks Cloudflare to create a signed playback token for a video that requires signed URLs. The
+    /// token replaces the video ID in playback URLs (see [`Delivery`](crate::Delivery)).
     ///
     /// `POST /accounts/{account_id}/stream/{video_id}/token`
     ///
-    /// This endpoint is rate-limited and meant for testing or low volumes
-    /// (fewer than 1000 tokens a day). For production, sign tokens locally
-    /// with `TokenSigner` (feature `signing`).
+    /// This endpoint is rate-limited and meant for testing or low volumes (fewer than 1000 tokens a
+    /// day). For production, sign tokens locally with `TokenSigner` (feature `signing`).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -559,8 +549,7 @@ impl UpdateVideo {
         Self::default()
     }
 
-    /// Replaces the video's metadata. Serialization errors are reported when
-    /// the update is sent.
+    /// Replaces the video's metadata. Serialization errors are reported when the update is sent.
     ///
     /// ```
     /// let update = cf_stream::UpdateVideo::new().meta(&serde_json::json!({ "name": "v2" }));
@@ -593,8 +582,7 @@ impl UpdateVideo {
         self
     }
 
-    /// Replaces the origins allowed to embed the video. An empty list allows
-    /// any origin.
+    /// Replaces the origins allowed to embed the video. An empty list allows any origin.
     ///
     /// ```
     /// let update = cf_stream::UpdateVideo::new().allowed_origins(["example.com"]);
@@ -609,8 +597,7 @@ impl UpdateVideo {
         self
     }
 
-    /// Moves the default thumbnail to this fraction of the duration (`0.0`
-    /// to `1.0`).
+    /// Moves the default thumbnail to this fraction of the duration (`0.0` to `1.0`).
     ///
     /// ```
     /// let update = cf_stream::UpdateVideo::new().thumbnail_timestamp_pct(0.25);
@@ -621,8 +608,7 @@ impl UpdateVideo {
         self
     }
 
-    /// Limits the duration of a video that hasn't been uploaded yet (1 to
-    /// 36 000 seconds).
+    /// Limits the duration of a video that hasn't been uploaded yet (1 to 36 000 seconds).
     ///
     /// ```
     /// let update = cf_stream::UpdateVideo::new().max_duration_seconds(600);
@@ -633,8 +619,7 @@ impl UpdateVideo {
         self
     }
 
-    /// Deletes the video automatically at this time (at least 30 days after
-    /// upload).
+    /// Deletes the video automatically at this time (at least 30 days after upload).
     ///
     /// ```
     /// use std::time::{Duration, SystemTime};
@@ -725,18 +710,16 @@ pub struct VideoPage {
     pub videos: Vec<Video>,
     /// How many more videos match after this page, if reported.
     pub range: Option<u64>,
-    /// How many videos match in total. Only reported with
-    /// [`ListVideosRequest::include_counts`].
+    /// How many videos match in total. Only reported with [`ListVideosRequest::include_counts`].
     pub total: Option<u64>,
 }
 
-/// The list endpoint's `result`: a bare array, or (with `include_counts`)
-/// an object holding the videos and the counts.
+/// The list endpoint's `result`: a bare array, or (with `include_counts`) an object holding the
+/// videos and the counts.
 ///
-/// API quirk (observed 2026-10-21): the API reference documents a bare
-/// array with `range`/`total` beside `result`; with `include_counts` the
-/// live API nests them as `{videos, total, range}` instead. Both shapes are
-/// accepted, and the top-level counts are read as a fallback.
+/// API quirk (observed 2026-10-21): the API reference documents a bare array with `range`/`total`
+/// beside `result`; with `include_counts` the live API nests them as `{videos, total, range}`
+/// instead. Both shapes are accepted, and the top-level counts are read as a fallback.
 #[derive(Deserialize)]
 #[serde(untagged)]
 enum ListResult {
@@ -755,8 +738,7 @@ enum ListResult {
 #[derive(Clone, Debug)]
 enum Bound {
     At(SystemTime),
-    /// A `created` value from a previous page, passed through unchanged to
-    /// keep its full precision.
+    /// A `created` value from a previous page, passed through unchanged to keep its full precision.
     Raw(String),
 }
 
@@ -794,9 +776,8 @@ pub struct ListVideosRequest<'a> {
 const DEFAULT_LIMIT: u32 = 1000;
 
 impl<'a> ListVideosRequest<'a> {
-    /// Only videos created at or after this time (the `after` parameter).
-    /// The bound is **inclusive**: a video created exactly at `at` is
-    /// returned.
+    /// Only videos created at or after this time (the `after` parameter). The bound is
+    /// **inclusive**: a video created exactly at `at` is returned.
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -811,9 +792,8 @@ impl<'a> ListVideosRequest<'a> {
         self
     }
 
-    /// Only videos created before this time (the `before` parameter). The
-    /// bound is **exclusive**: a video created exactly at `at` is not
-    /// returned.
+    /// Only videos created before this time (the `before` parameter). The bound is **exclusive**: a
+    /// video created exactly at `at` is not returned.
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -873,8 +853,7 @@ impl<'a> ListVideosRequest<'a> {
         self
     }
 
-    /// Only videos with these names or UIDs (the `name` parameter,
-    /// comma-separated).
+    /// Only videos with these names or UIDs (the `name` parameter, comma-separated).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -907,9 +886,8 @@ impl<'a> ListVideosRequest<'a> {
         self
     }
 
-    /// Partial match on `meta.name`. Slow on large libraries and may be
-    /// unavailable for very large ones; prefer
-    /// [`video_name`](Self::video_name).
+    /// Partial match on `meta.name`. Slow on large libraries and may be unavailable for very large
+    /// ones; prefer [`video_name`](Self::video_name).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -1031,8 +1009,8 @@ impl<'a> ListVideosRequest<'a> {
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`](crate::Error::InvalidInput) if a list option is invalid; otherwise as for any API call
-    /// (see [Errors and retries](crate#errors-and-retries)).
+    /// [`Error::InvalidInput`](crate::Error::InvalidInput) if a list option is invalid; otherwise
+    /// as for any API call (see [Errors and retries](crate#errors-and-retries)).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -1065,23 +1043,18 @@ impl<'a> ListVideosRequest<'a> {
         })
     }
 
-    /// Streams every matching video, fetching pages lazily. The stream ends
-    /// after the first error.
+    /// Streams every matching video, fetching pages lazily. The stream ends after the first error.
     ///
-    /// The API has no page cursor, so each request after the first narrows
-    /// the creation-time window to the last video seen: `before` (newest
-    /// first, the default) or `after` (with [`asc`](Self::asc)). Creation
-    /// times have microsecond precision, so videos rarely share one.
+    /// The API has no page cursor, so each request after the first narrows the creation-time window
+    /// to the last video seen: `before` (newest first, the default) or `after` (with
+    /// [`asc`](Self::asc)). Creation times have microsecond precision, so videos rarely share one.
     ///
-    /// - Newest first: `before` is exclusive, so pages don't overlap. A video
-    ///   sharing the exact microsecond of the last one on a page would be
-    ///   skipped.
-    /// - Oldest first: `after` is inclusive, so the next page starts one
-    ///   microsecond after the last video, with the same caveat. If a
-    ///   creation time can't be parsed, the boundary is repeated instead and
-    ///   deduplicated; if more videos than [`limit`](Self::limit) then share
-    ///   one creation time, the stream yields an [`Error::InvalidInput`]
-    ///   instead of looping.
+    /// - Newest first: `before` is exclusive, so pages don't overlap. A video sharing the exact
+    ///   microsecond of the last one on a page would be skipped.
+    /// - Oldest first: `after` is inclusive, so the next page starts one microsecond after the last
+    ///   video, with the same caveat. If a creation time can't be parsed, the boundary is repeated
+    ///   instead and deduplicated; if more videos than [`limit`](Self::limit) then share one
+    ///   creation time, the stream yields an [`Error::InvalidInput`] instead of looping.
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -1146,15 +1119,14 @@ impl<'a> ListVideosRequest<'a> {
                         "can't paginate: a listed video has no `created` time".into(),
                     ));
                 };
-                // Remember every video at the new boundary time, so a request
-                // that includes the boundary doesn't repeat them.
+                // Remember every video at the new boundary time, so a request that includes the
+                // boundary doesn't repeat them.
                 //
-                // API quirk (observed 2026-10-21, `list_date_bounds` live
-                // test): the reference doesn't say, but `before` (`end`) is
-                // exclusive and `after` (`start`) is inclusive. Descending
-                // pages therefore don't overlap; ascending pages step one
-                // microsecond past the boundary (below). This dedup only
-                // matters if that step isn't possible.
+                // API quirk (observed 2026-10-21, `list_date_bounds` live test): the reference
+                // doesn't say, but `before` (`end`) is exclusive and `after` (`start`) is
+                // inclusive. Descending pages therefore don't overlap; ascending pages step one
+                // microsecond past the boundary (below). This dedup only matters if that step isn't
+                // possible.
                 if previous.as_deref() != Some(cursor.as_str())
                     && previous.as_deref() != crate::util::next_microsecond(&cursor).as_deref()
                 {
@@ -1231,8 +1203,7 @@ fn join<'s>(what: &str, values: impl Iterator<Item = &'s str>) -> Result<Option<
 // ---------------------------------------------------------------------------
 // Basic upload
 
-/// A video file to upload: in-memory data, a byte stream, or a prepared
-/// body.
+/// A video file to upload: in-memory data, a byte stream, or a prepared body.
 #[non_exhaustive]
 pub struct UploadSource {
     body: reqwest::Body,
@@ -1270,8 +1241,8 @@ impl UploadSource {
 
     /// Uploads a stream of chunks without buffering it in memory.
     ///
-    /// Without [`with_length`](Self::with_length) the multipart body is sent
-    /// with chunked transfer encoding.
+    /// Without [`with_length`](Self::with_length) the multipart body is sent with chunked transfer
+    /// encoding.
     ///
     /// ```
     /// use bytes::Bytes;
@@ -1315,8 +1286,8 @@ impl UploadSource {
         self
     }
 
-    /// Declares the exact length of a streamed body so it is sent with a
-    /// `Content-Length` instead of chunked encoding.
+    /// Declares the exact length of a streamed body so it is sent with a `Content-Length` instead
+    /// of chunked encoding.
     ///
     /// ```
     /// let source = cf_stream::UploadSource::body(cf_stream::reqwest::Body::from("data"), "a.mp4").with_length(4);
@@ -1352,14 +1323,12 @@ pub struct UploadRequest<'a> {
 }
 
 impl UploadRequest<'_> {
-    /// Uploads the video and returns its details. Processing continues
-    /// after this returns; poll [`Videos::get`] or use a webhook to learn
-    /// when it is ready.
+    /// Uploads the video and returns its details. Processing continues after this returns; poll
+    /// [`Videos::get`] or use a webhook to learn when it is ready.
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] if the content type is invalid; otherwise as
-    /// for any API call.
+    /// [`Error::InvalidInput`] if the content type is invalid; otherwise as for any API call.
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -1397,8 +1366,7 @@ impl CopyRequest<'_> {
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] for invalid settings; otherwise as for any
-    /// API call.
+    /// [`Error::InvalidInput`] for invalid settings; otherwise as for any API call.
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -1436,8 +1404,8 @@ impl ClipRequest<'_> {
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] if the source ID is empty, the end isn't after
-    /// the start, or a setting is invalid; otherwise as for any API call.
+    /// [`Error::InvalidInput`] if the source ID is empty, the end isn't after the start, or a
+    /// setting is invalid; otherwise as for any API call.
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -1513,8 +1481,7 @@ impl StorageUsageRequest<'_> {
 // ---------------------------------------------------------------------------
 // Token
 
-/// A request for a signed playback token. Created by
-/// [`Videos::create_token`].
+/// A request for a signed playback token. Created by [`Videos::create_token`].
 #[derive(Clone, Debug)]
 #[must_use = "a token request does nothing until you call `send`"]
 #[non_exhaustive]
@@ -1529,8 +1496,7 @@ pub struct TokenRequest<'a> {
 }
 
 impl TokenRequest<'_> {
-    /// When the token expires (at most 24 hours from now; the API default is
-    /// one hour).
+    /// When the token expires (at most 24 hours from now; the API default is one hour).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -1565,8 +1531,7 @@ impl TokenRequest<'_> {
         self.expires_at(SystemTime::now() + ttl)
     }
 
-    /// The token isn't valid before this time (the API default is one hour
-    /// ago).
+    /// The token isn't valid before this time (the API default is one hour ago).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -1600,8 +1565,7 @@ impl TokenRequest<'_> {
         self
     }
 
-    /// Allows the token to access the original uploaded file (the
-    /// `flags.original` option).
+    /// Allows the token to access the original uploaded file (the `flags.original` option).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -1642,9 +1606,8 @@ impl TokenRequest<'_> {
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] if the video ID is empty, a time is before
-    /// 1970, or there are too many or empty access rules; otherwise as for
-    /// any API call.
+    /// [`Error::InvalidInput`] if the video ID is empty, a time is before 1970, or there are too
+    /// many or empty access rules; otherwise as for any API call.
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {

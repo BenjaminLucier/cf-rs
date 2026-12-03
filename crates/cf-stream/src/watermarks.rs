@@ -20,8 +20,8 @@ pub struct Watermarks<'a> {
     client: &'a Client,
 }
 
-/// A watermark profile. Apply it to new videos with the `watermark` setter
-/// of copy, clip and direct upload requests.
+/// A watermark profile. Apply it to new videos with the `watermark` setter of copy, clip and direct
+/// upload requests.
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
@@ -78,12 +78,11 @@ impl<'a> Watermarks<'a> {
         Self { client }
     }
 
-    /// Starts creating a watermark profile from a PNG (at most 2 MiB).
-    /// Configure it with the returned builder and call
-    /// [`send`](CreateWatermarkRequest::send).
+    /// Starts creating a watermark profile from a PNG (at most 2 MiB). Configure it with the
+    /// returned builder and call [`send`](CreateWatermarkRequest::send).
     ///
-    /// `POST /accounts/{account_id}/stream/watermarks` (multipart/form-data
-    /// for uploaded files, JSON for URLs)
+    /// `POST /accounts/{account_id}/stream/watermarks` (multipart/form-data for uploaded files,
+    /// JSON for URLs)
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -173,8 +172,7 @@ impl<'a> Watermarks<'a> {
     }
 }
 
-/// The image for a watermark profile: uploaded data, or a URL for
-/// Cloudflare to download.
+/// The image for a watermark profile: uploaded data, or a URL for Cloudflare to download.
 #[non_exhaustive]
 pub struct WatermarkSource {
     kind: SourceKind,
@@ -281,8 +279,7 @@ impl CreateWatermarkRequest<'_> {
         self
     }
 
-    /// Size relative to the video, from `0.0` (image as-is) to `1.0`
-    /// (default `0.15`).
+    /// Size relative to the video, from `0.0` (image as-is) to `1.0` (default `0.15`).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client, source: cf_stream::WatermarkSource) -> cf_stream::Result<()> {
@@ -317,9 +314,8 @@ impl CreateWatermarkRequest<'_> {
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`](crate::Error::InvalidInput) if a value is out
-    /// of range or the position is
-    /// `Unknown`; otherwise as for any API call.
+    /// [`Error::InvalidInput`](crate::Error::InvalidInput) if a value is out of range or the
+    /// position is `Unknown`; otherwise as for any API call.
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {

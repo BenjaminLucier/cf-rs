@@ -1,5 +1,4 @@
-//! Create a recorded live input, print its RTMPS and SRT details, and add a
-//! restreaming output.
+//! Create a recorded live input, print its RTMPS and SRT details, and add a restreaming output.
 //!
 //! ```sh
 //! CF_ACCOUNT_ID=... CF_API_TOKEN=... cargo run --example stream_live_input

@@ -6,9 +6,8 @@ use serde::Serialize;
 
 use crate::error::{Error, Result};
 
-/// User metadata captured by a builder. Serialization happens when the
-/// setter is called, so the builder needn't hold a borrow; any error is
-/// reported when the request is sent.
+/// User metadata captured by a builder. Serialization happens when the setter is called, so the
+/// builder needn't hold a borrow; any error is reported when the request is sent.
 #[derive(Clone, Debug)]
 pub(crate) struct Metadata(Result<serde_json::Value, String>);
 
@@ -37,8 +36,7 @@ pub(crate) fn unix_secs(at: SystemTime, what: &str) -> Result<u64> {
         .map_err(|_| Error::InvalidInput(format!("{what} is before 1970")))
 }
 
-/// Formats a time as RFC 3339 in UTC with whole seconds, e.g.
-/// `2021-09-14T16:00:00Z`.
+/// Formats a time as RFC 3339 in UTC with whole seconds, e.g. `2021-09-14T16:00:00Z`.
 pub(crate) fn rfc3339(at: SystemTime, what: &str) -> Result<String> {
     let secs = unix_secs(at, what)?;
     let days = secs / 86_400;
@@ -52,8 +50,8 @@ pub(crate) fn rfc3339(at: SystemTime, what: &str) -> Result<String> {
     ))
 }
 
-/// Days since 1970-01-01 to (year, month, day) in the proleptic Gregorian
-/// calendar. Howard Hinnant's `civil_from_days` algorithm.
+/// Days since 1970-01-01 to (year, month, day) in the proleptic Gregorian calendar. Howard
+/// Hinnant's `civil_from_days` algorithm.
 #[expect(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
@@ -72,10 +70,9 @@ fn civil_from_days(z: i64) -> (i64, u32, u32) {
     (if m <= 2 { y + 1 } else { y }, m, d)
 }
 
-/// The RFC 3339 UTC time one microsecond after `raw`, keeping at least
-/// microsecond precision, e.g. `2024-01-01T00:00:02.999999Z` becomes
-/// `2024-01-01T00:00:03.000000Z`. Returns `None` for anything that isn't a
-/// `YYYY-MM-DDTHH:MM:SS[.fraction]Z` time.
+/// The RFC 3339 UTC time one microsecond after `raw`, keeping at least microsecond precision, e.g.
+/// `2024-01-01T00:00:02.999999Z` becomes `2024-01-01T00:00:03.000000Z`. Returns `None` for anything
+/// that isn't a `YYYY-MM-DDTHH:MM:SS[.fraction]Z` time.
 #[expect(
     clippy::cast_possible_truncation,
     reason = "seconds stay in range of the parsed i64 and nanoseconds below 10^9"
@@ -103,8 +100,8 @@ pub(crate) fn next_microsecond(raw: &str) -> Option<String> {
     ))
 }
 
-/// Parses `YYYY-MM-DDTHH:MM:SS[.fraction]Z` into (Unix seconds, nanoseconds,
-/// number of fraction digits). Only the `Z` (UTC) form is accepted.
+/// Parses `YYYY-MM-DDTHH:MM:SS[.fraction]Z` into (Unix seconds, nanoseconds, number of fraction
+/// digits). Only the `Z` (UTC) form is accepted.
 fn parse_rfc3339_utc(raw: &str) -> Option<(i64, u32, usize)> {
     let raw = raw.strip_suffix('Z').or_else(|| raw.strip_suffix('z'))?;
     let (date, time) = raw.split_once(['T', 't'])?;
@@ -139,9 +136,8 @@ fn parse_rfc3339_utc(raw: &str) -> Option<(i64, u32, usize)> {
     Some((secs, nanos, fraction.len()))
 }
 
-/// (year, month, day) in the proleptic Gregorian calendar to days since
-/// 1970-01-01. Howard Hinnant's `days_from_civil` algorithm, the inverse of
-/// [`civil_from_days`].
+/// (year, month, day) in the proleptic Gregorian calendar to days since 1970-01-01. Howard
+/// Hinnant's `days_from_civil` algorithm, the inverse of [`civil_from_days`].
 fn days_from_civil(y: i64, m: u32, d: u32) -> i64 {
     let y = if m <= 2 { y - 1 } else { y };
     let era = y.div_euclid(400);
@@ -175,8 +171,8 @@ pub(crate) fn max_duration(secs: u32) -> Result<u32> {
     }
 }
 
-/// The wire value of a string enum, or an [`Error::InvalidInput`] naming
-/// `what` if it is an `Unknown` variant.
+/// The wire value of a string enum, or an [`Error::InvalidInput`] naming `what` if it is an
+/// `Unknown` variant.
 pub(crate) fn wire<T: Serialize>(what: &str, value: &T) -> Result<String> {
     crate::types::wire_str(value).ok_or_else(|| Error::InvalidInput(format!("unknown {what}")))
 }

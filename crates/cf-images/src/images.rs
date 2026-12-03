@@ -24,8 +24,8 @@ pub struct Images<'a> {
 
 /// An image stored in Cloudflare Images.
 ///
-/// All fields are optional because the API marks them optional; in practice
-/// `id`, `uploaded` and `variants` are always present for a finished upload.
+/// All fields are optional because the API marks them optional; in practice `id`, `uploaded` and
+/// `variants` are always present for a finished upload.
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct Image {
@@ -40,21 +40,18 @@ pub struct Image {
     /// Whether the image can only be delivered through signed URLs.
     #[serde(rename = "requireSignedURLs")]
     pub require_signed_urls: Option<bool>,
-    /// Upload timestamp as returned by the API (an RFC 3339 / ISO 8601
-    /// date-time string, e.g. `2014-01-02T02:20:00.123Z`).
+    /// Upload timestamp as returned by the API (an RFC 3339 / ISO 8601 date-time string, e.g.
+    /// `2014-01-02T02:20:00.123Z`).
     pub uploaded: Option<String>,
     /// Delivery URLs, one per variant.
     pub variants: Option<Vec<String>>,
-    /// `true` while a direct creator upload has been created but not yet
-    /// completed.
-    // API quirk: not in the OpenAPI schema, only on the direct creator
-    // upload guide; the `direct_upload_url` live test sees it cleared once
-    // the upload completes.
+    /// `true` while a direct creator upload has been created but not yet completed.
+    // API quirk: not in the OpenAPI schema, only on the direct creator upload guide; the
+    // `direct_upload_url` live test sees it cleared once the upload completes.
     pub draft: Option<bool>,
 }
 
-/// The metadata keys in use across the account's images, for building
-/// [`MetaFilter`]s.
+/// The metadata keys in use across the account's images, for building [`MetaFilter`]s.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[non_exhaustive]
 pub struct MetadataKeys {
@@ -125,8 +122,8 @@ impl<'a> Images<'a> {
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`](crate::Error::InvalidInput) if the changes can't be serialized; otherwise as for any API call
-    /// (see [Errors and retries](crate#errors-and-retries)).
+    /// [`Error::InvalidInput`](crate::Error::InvalidInput) if the changes can't be serialized;
+    /// otherwise as for any API call (see [Errors and retries](crate#errors-and-retries)).
     ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {
@@ -170,8 +167,8 @@ impl<'a> Images<'a> {
     ///
     /// `GET /accounts/{account_id}/images/v1/{image_id}/blob`
     ///
-    /// This endpoint returns raw image data rather than a JSON envelope; API
-    /// errors are still reported as [`Error::Api`].
+    /// This endpoint returns raw image data rather than a JSON envelope; API errors are still
+    /// reported as [`Error::Api`].
     ///
     /// # Errors
     ///
@@ -188,11 +185,9 @@ impl<'a> Images<'a> {
         self.client.inner.raw(request).await
     }
 
-    /// Lists one page of images with the v2 listing API. Configure the
-    /// request with the returned builder; follow
-    /// [`ImagePage::continuation_token`] or use
-    /// [`list_all`](Self::list_all) / [`ListImagesRequest::into_stream`] to
-    /// get every page.
+    /// Lists one page of images with the v2 listing API. Configure the request with the returned
+    /// builder; follow [`ImagePage::continuation_token`] or use [`list_all`](Self::list_all) /
+    /// [`ListImagesRequest::into_stream`] to get every page.
     ///
     /// `GET /accounts/{account_id}/images/v2`
     ///
@@ -223,9 +218,9 @@ impl<'a> Images<'a> {
         }
     }
 
-    /// Streams every image, following continuation tokens, with default list
-    /// options. To set options, build the request with [`list`](Self::list)
-    /// and call [`ListImagesRequest::into_stream`].
+    /// Streams every image, following continuation tokens, with default list options. To set
+    /// options, build the request with [`list`](Self::list) and call
+    /// [`ListImagesRequest::into_stream`].
     ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {
@@ -238,8 +233,7 @@ impl<'a> Images<'a> {
         self.list().into_stream()
     }
 
-    /// Lists images with the deprecated v1 page-number API. Prefer
-    /// [`list`](Self::list).
+    /// Lists images with the deprecated v1 page-number API. Prefer [`list`](Self::list).
     ///
     /// `GET /accounts/{account_id}/images/v1`
     ///
@@ -284,8 +278,8 @@ impl<'a> Images<'a> {
 
 /// What to upload: file data, a byte stream, or a URL for Cloudflare to fetch.
 ///
-/// Exactly one source is sent with each upload, which is why this is a single
-/// value rather than separate `file`/`url` options.
+/// Exactly one source is sent with each upload, which is why this is a single value rather than
+/// separate `file`/`url` options.
 #[non_exhaustive]
 pub struct UploadSource {
     kind: SourceKind,
@@ -347,8 +341,8 @@ impl UploadSource {
 
     /// Uploads a stream of chunks without buffering it in memory.
     ///
-    /// Without [`with_length`](Self::with_length) the multipart body is sent
-    /// with chunked transfer encoding.
+    /// Without [`with_length`](Self::with_length) the multipart body is sent with chunked transfer
+    /// encoding.
     ///
     /// ```
     /// use bytes::Bytes;
@@ -397,9 +391,8 @@ impl UploadSource {
         }
     }
 
-    /// Sets the MIME type of the file part (e.g. `image/png`). Ignored for URL
-    /// uploads. Without it no part content type is sent and Cloudflare
-    /// detects the format from the data.
+    /// Sets the MIME type of the file part (e.g. `image/png`). Ignored for URL uploads. Without it
+    /// no part content type is sent and Cloudflare detects the format from the data.
     ///
     /// ```
     /// let source = cf_images::UploadSource::bytes(vec![0u8; 16], "cat.png").with_content_type("image/png");
@@ -415,8 +408,8 @@ impl UploadSource {
         self
     }
 
-    /// Declares the exact length of a streamed body so it can be sent with a
-    /// `Content-Length` instead of chunked encoding. Ignored for other sources.
+    /// Declares the exact length of a streamed body so it can be sent with a `Content-Length`
+    /// instead of chunked encoding. Ignored for other sources.
     ///
     /// ```
     /// let source = cf_images::UploadSource::body(cf_images::reqwest::Body::from("data"), "a.png").with_length(4);
@@ -491,8 +484,8 @@ impl fmt::Debug for UploadRequest<'_> {
 }
 
 impl UploadRequest<'_> {
-    /// Sets a custom image ID instead of a generated one. Custom IDs may
-    /// contain `/` but can't be combined with `require_signed_urls(true)`.
+    /// Sets a custom image ID instead of a generated one. Custom IDs may contain `/` but can't be
+    /// combined with `require_signed_urls(true)`.
     ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {
@@ -505,8 +498,8 @@ impl UploadRequest<'_> {
         self
     }
 
-    /// Attaches user metadata (any JSON-serializable value, at most 1024
-    /// bytes once serialized). Serialization errors are reported by `send`.
+    /// Attaches user metadata (any JSON-serializable value, at most 1024 bytes once serialized).
+    /// Serialization errors are reported by `send`.
     ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {
@@ -519,8 +512,7 @@ impl UploadRequest<'_> {
         self
     }
 
-    /// Requires signed URLs to deliver this image. See
-    /// `UrlSigner` (feature `signing`).
+    /// Requires signed URLs to deliver this image. See `UrlSigner` (feature `signing`).
     ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {
@@ -550,9 +542,8 @@ impl UploadRequest<'_> {
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] if the ID is empty, the metadata can't be
-    /// serialized or the content type is invalid; otherwise as for any API
-    /// call.
+    /// [`Error::InvalidInput`] if the ID is empty, the metadata can't be serialized or the content
+    /// type is invalid; otherwise as for any API call.
     ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {
@@ -580,9 +571,8 @@ impl UploadRequest<'_> {
     }
 }
 
-/// User metadata captured by a builder. Serialization happens when the
-/// setter is called, so the builder needn't hold a borrow; any error is
-/// reported when the request is sent.
+/// User metadata captured by a builder. Serialization happens when the setter is called, so the
+/// builder needn't hold a borrow; any error is reported when the request is sent.
 #[derive(Clone, Debug)]
 pub(crate) struct Metadata(Result<serde_json::Value, String>);
 
@@ -630,8 +620,7 @@ impl UpdateImage {
         Self::default()
     }
 
-    /// Replaces the image's metadata. Serialization errors are reported when
-    /// the update is sent.
+    /// Replaces the image's metadata. Serialization errors are reported when the update is sent.
     ///
     /// ```
     /// let update = cf_images::UpdateImage::new().metadata(&serde_json::json!({"k": "v"}));
@@ -642,8 +631,8 @@ impl UpdateImage {
         self
     }
 
-    /// Changes whether signed URLs are required. Cloudflare documents that
-    /// changing this "returns a new UID", so use the ID in the returned image.
+    /// Changes whether signed URLs are required. Cloudflare documents that changing this "returns a
+    /// new UID", so use the ID in the returned image.
     ///
     /// ```
     /// let update = cf_images::UpdateImage::new().require_signed_urls(true);
@@ -736,9 +725,8 @@ pub enum MetaOperator {
 
 /// A metadata filter for [`ListImagesRequest::meta_filter`].
 ///
-/// Cloudflare allows at most 5 filters per request, 5 levels of nesting in
-/// `field` (`a.b.c`), and 10 values for `in` operators. Filters are combined
-/// with AND.
+/// Cloudflare allows at most 5 filters per request, 5 levels of nesting in `field` (`a.b.c`), and
+/// 10 values for `in` operators. Filters are combined with AND.
 ///
 /// ```
 /// use cf_images::{MetaFilter, MetaOperator};
@@ -848,8 +836,8 @@ pub struct ImagePage {
     /// The images on this page.
     #[serde(default)]
     pub images: Vec<Image>,
-    /// Pass to [`ListImagesRequest::continuation_token`] to get the next
-    /// page. `None` on the last page.
+    /// Pass to [`ListImagesRequest::continuation_token`] to get the next page. `None` on the last
+    /// page.
     pub continuation_token: Option<String>,
 }
 
@@ -906,8 +894,7 @@ impl<'a> ListImagesRequest<'a> {
         self
     }
 
-    /// Only images with this `creator`. An empty string selects images with
-    /// no creator.
+    /// Only images with this `creator`. An empty string selects images with no creator.
     ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {
@@ -963,8 +950,8 @@ impl<'a> ListImagesRequest<'a> {
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`](crate::Error::InvalidInput) if a list option is invalid; otherwise as for any API call
-    /// (see [Errors and retries](crate#errors-and-retries)).
+    /// [`Error::InvalidInput`](crate::Error::InvalidInput) if a list option is invalid; otherwise
+    /// as for any API call (see [Errors and retries](crate#errors-and-retries)).
     ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {
@@ -976,9 +963,8 @@ impl<'a> ListImagesRequest<'a> {
         self.client.inner.json(request).await
     }
 
-    /// Streams every image from this request onwards, fetching pages lazily
-    /// and following continuation tokens. The stream ends after the first
-    /// error.
+    /// Streams every image from this request onwards, fetching pages lazily and following
+    /// continuation tokens. The stream ends after the first error.
     ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {
@@ -1014,13 +1000,12 @@ impl<'a> ListImagesRequest<'a> {
                 match state.request.send().await {
                     Ok(page) => {
                         state.buffer.extend(page.images);
-                        // API quirk (observed 2026-10-21, `list_pagination`
-                        // live test): the last page has
-                        // `"continuation_token": null`. An empty string ends
-                        // the stream too, as a guard.
+                        // API quirk (observed 2026-10-21, `list_pagination` live test): the last
+                        // page has `"continuation_token": null`. An empty string ends the stream
+                        // too, as a guard.
                         match page.continuation_token.filter(|t| !t.is_empty()) {
-                            // Stop if the API ever hands back the token we just
-                            // used, rather than looping forever.
+                            // Stop if the API ever hands back the token we just used, rather than
+                            // looping forever.
                             Some(token)
                                 if state.request.continuation_token.as_deref()
                                     != Some(token.as_str()) =>
@@ -1049,8 +1034,7 @@ struct ImageListV1 {
     images: Vec<Image>,
 }
 
-/// A v1 (page-number) image listing request. Created by
-/// [`Images::list_v1`].
+/// A v1 (page-number) image listing request. Created by [`Images::list_v1`].
 #[derive(Clone, Debug)]
 #[must_use = "a list request does nothing until you call `send`"]
 #[non_exhaustive]

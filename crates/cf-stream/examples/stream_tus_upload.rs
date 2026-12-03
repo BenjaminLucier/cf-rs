@@ -1,10 +1,9 @@
 //! A resumable tus upload from your server, with `reqwest` only.
 //!
-//! cf-stream creates the upload; this example sends the file in chunks and
-//! resumes from the server's offset after a failure. It's a starting point
-//! to copy, not a full tus client: there is no progress reporting, the
-//! upload URL isn't persisted, and failures are retried a fixed number of
-//! times. A dedicated tus client may suit you better; see the crate docs.
+//! cf-stream creates the upload; this example sends the file in chunks and resumes from the
+//! server's offset after a failure. It's a starting point to copy, not a full tus client: there is
+//! no progress reporting, the upload URL isn't persisted, and failures are retried a fixed number
+//! of times. A dedicated tus client may suit you better; see the crate docs.
 //!
 //! ```sh
 //! CF_ACCOUNT_ID=... CF_API_TOKEN=... cargo run --example stream_tus_upload -- big-video.mp4
@@ -17,8 +16,8 @@ use anyhow::{Context, bail};
 use cf_stream::Client;
 use cf_stream::reqwest::{self, StatusCode, Url};
 
-/// 50 MiB: a multiple of 256 KiB, as Cloudflare requires for every chunk but
-/// the last (and at least 5 MiB).
+/// 50 MiB: a multiple of 256 KiB, as Cloudflare requires for every chunk but the last (and at least
+/// 5 MiB).
 const CHUNK: u64 = 50 * 1024 * 1024;
 const MAX_RETRIES: u32 = 3;
 
@@ -48,9 +47,8 @@ async fn main() -> anyhow::Result<()> {
         upload.video_id, upload.location
     );
 
-    // Server-side uploads authenticate every request with the API token.
-    // Only send it to Cloudflare over HTTPS (uploads currently go to
-    // `edge-production.gateway.api.cloudflare.com`).
+    // Server-side uploads authenticate every request with the API token. Only send it to Cloudflare
+    // over HTTPS (uploads currently go to `edge-production.gateway.api.cloudflare.com`).
     let host = upload.location.host_str().unwrap_or_default();
     let cloudflare = ["cloudflare.com", "cloudflarestream.com"]
         .iter()

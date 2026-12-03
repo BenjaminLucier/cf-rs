@@ -1,5 +1,5 @@
-//! Signing key endpoints. Signing keys sign playback tokens for videos that
-//! require signed URLs (see `TokenSigner`, feature `signing`).
+//! Signing key endpoints. Signing keys sign playback tokens for videos that require signed URLs
+//! (see `TokenSigner`, feature `signing`).
 
 use std::fmt;
 
@@ -21,8 +21,8 @@ pub struct SigningKeys<'a> {
 
 /// A newly created signing key, including its private key material.
 ///
-/// Cloudflare returns the key material **only once**, when the key is
-/// created; store it securely. Its `Debug` output never contains it.
+/// Cloudflare returns the key material **only once**, when the key is created; store it securely.
+/// Its `Debug` output never contains it.
 #[derive(Clone, Deserialize)]
 #[non_exhaustive]
 pub struct SigningKey {
@@ -30,17 +30,15 @@ pub struct SigningKey {
     pub id: Option<SigningKeyId>,
     /// When the key was created.
     pub created: Option<String>,
-    /// The RSA private key as base64-encoded PEM. Use [`pem`](Self::pem)
-    /// to read it.
+    /// The RSA private key as base64-encoded PEM. Use [`pem`](Self::pem) to read it.
     pub pem: Option<SecretString>,
-    /// The RSA private key as a base64-encoded JWK. Use [`jwk`](Self::jwk)
-    /// to read it.
+    /// The RSA private key as a base64-encoded JWK. Use [`jwk`](Self::jwk) to read it.
     pub jwk: Option<SecretString>,
 }
 
 impl SigningKey {
-    /// Exposes the base64-encoded PEM private key, e.g. to store it or to
-    /// build a `TokenSigner` (feature `signing`).
+    /// Exposes the base64-encoded PEM private key, e.g. to store it or to build a `TokenSigner`
+    /// (feature `signing`).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -91,8 +89,8 @@ impl<'a> SigningKeys<'a> {
         Self { client }
     }
 
-    /// Creates a signing key. The returned key material can't be retrieved
-    /// again. An account can have up to 1000 keys.
+    /// Creates a signing key. The returned key material can't be retrieved again. An account can
+    /// have up to 1000 keys.
     ///
     /// `POST /accounts/{account_id}/stream/keys`
     ///
@@ -127,8 +125,7 @@ impl<'a> SigningKeys<'a> {
     /// # Ok(()) }
     /// ```
     pub async fn list(&self) -> Result<Vec<SigningKeyInfo>> {
-        // API quirk (observed 2026-10-21): with no keys, `result` is `null`
-        // rather than `[]`.
+        // API quirk (observed 2026-10-21): with no keys, `result` is `null` rather than `[]`.
         let list: Option<Vec<SigningKeyInfo>> =
             self.client.inner.json(ApiRequest::get(["keys"])).await?;
         Ok(list.unwrap_or_default())

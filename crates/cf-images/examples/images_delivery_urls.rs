@@ -1,5 +1,4 @@
-//! Build delivery URLs for named and flexible variants. No network access
-//! needed.
+//! Build delivery URLs for named and flexible variants. No network access needed.
 //!
 //! ```sh
 //! cargo run --example images_delivery_urls

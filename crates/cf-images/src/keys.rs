@@ -1,5 +1,5 @@
-//! Signing key endpoints. Signing keys sign delivery URLs for private images
-//! (see `UrlSigner`, feature `signing`).
+//! Signing key endpoints. Signing keys sign delivery URLs for private images (see `UrlSigner`,
+//! feature `signing`).
 
 use std::fmt;
 
@@ -30,8 +30,7 @@ pub struct SigningKey {
 }
 
 impl SigningKey {
-    /// Exposes the secret key value, e.g. to build a `UrlSigner` (feature
-    /// `signing`).
+    /// Exposes the secret key value, e.g. to build a `UrlSigner` (feature `signing`).
     ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {
@@ -90,8 +89,8 @@ impl<'a> SigningKeys<'a> {
         Ok(list.keys)
     }
 
-    /// Creates a signing key (or rotates it, if one with this name exists).
-    /// Returns all of the account's keys afterwards.
+    /// Creates a signing key (or rotates it, if one with this name exists). Returns all of the
+    /// account's keys afterwards.
     ///
     /// `PUT /accounts/{account_id}/images/v1/keys/{signing_key_name}`
     ///

@@ -21,10 +21,9 @@ pub enum AccessAction {
 
 /// A rule restricting where a signed token can be used.
 ///
-/// Rules are evaluated in order and the first match decides: a matching
-/// `Block` rule rejects the token. If no rule matches, the token is
-/// accepted, so finish an allow-list with [`AccessRule::any`]`(Block)`.
-/// A token carries at most 5 rules.
+/// Rules are evaluated in order and the first match decides: a matching `Block` rule rejects the
+/// token. If no rule matches, the token is accepted, so finish an allow-list with
+/// [`AccessRule::any`]`(Block)`. A token carries at most 5 rules.
 ///
 /// ```
 /// use cf_stream::{AccessAction, AccessRule};
@@ -62,8 +61,8 @@ impl AccessRule {
         }
     }
 
-    /// Matches requests from these IP addresses or CIDR ranges. A rule only
-    /// matches its own address family, so list IPv4 and IPv6 ranges together.
+    /// Matches requests from these IP addresses or CIDR ranges. A rule only matches its own address
+    /// family, so list IPv4 and IPv6 ranges together.
     ///
     /// ```
     /// use cf_stream::{AccessAction, AccessRule};

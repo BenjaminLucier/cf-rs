@@ -143,8 +143,8 @@ async fn get_image() {
 #[tokio::test]
 async fn custom_ids_with_slashes_are_one_encoded_segment() {
     let (server, client) = setup().await;
-    // `/` inside an ID is percent-encoded so it stays one path segment.
-    // wiremock matches on the decoded path, so check the raw URL instead.
+    // `/` inside an ID is percent-encoded so it stays one path segment. wiremock matches on the
+    // decoded path, so check the raw URL instead.
     mock("GET", "/v1/products%2F42")
         .respond_with(success(fixture("image.json")))
         .mount(&server)
@@ -354,8 +354,7 @@ async fn list_v2_without_options_sends_no_query() {
     assert_eq!(only_request(&server).await.url.query(), None);
 }
 
-/// Matches requests whose `continuation_token` query param equals `token`
-/// (`None`: param absent).
+/// Matches requests whose `continuation_token` query param equals `token` (`None`: param absent).
 struct Token(Option<&'static str>);
 
 impl Match for Token {

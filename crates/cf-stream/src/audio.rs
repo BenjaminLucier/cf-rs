@@ -46,8 +46,7 @@ pub enum AudioTrackStatus {
     Unknown,
 }
 
-/// Changes to apply with [`AudioTracks::update`]. Unset fields are left
-/// unchanged.
+/// Changes to apply with [`AudioTracks::update`]. Unset fields are left unchanged.
 ///
 /// ```
 /// let update = cf_stream::UpdateAudioTrack::new().label("English").default(true);
@@ -122,15 +121,15 @@ impl<'a> AudioTracks<'a> {
         Ok(list.map(|l| l.audio).unwrap_or_default())
     }
 
-    /// Adds an audio track that Cloudflare downloads from `url`. The label
-    /// must be unique for the video.
+    /// Adds an audio track that Cloudflare downloads from `url`. The label must be unique for the
+    /// video.
     ///
     /// `POST /accounts/{account_id}/stream/{video_id}/audio/copy`
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`](crate::Error::InvalidInput) if `label` is empty; otherwise as for any API call
-    /// (see [Errors and retries](crate#errors-and-retries)).
+    /// [`Error::InvalidInput`](crate::Error::InvalidInput) if `label` is empty; otherwise as for
+    /// any API call (see [Errors and retries](crate#errors-and-retries)).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {

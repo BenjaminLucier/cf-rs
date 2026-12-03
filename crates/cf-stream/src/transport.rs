@@ -20,8 +20,7 @@ use request::Body;
 use crate::error::{Error, Result};
 use crate::types::AccountId;
 
-/// Executes [`ApiRequest`]s for one account: builds the URL, authenticates
-/// and parses the response.
+/// Executes [`ApiRequest`]s for one account: builds the URL, authenticates and parses the response.
 pub(crate) struct Transport {
     http: reqwest::Client,
     base_url: Url,
@@ -68,8 +67,8 @@ impl Transport {
         envelope::parse(status, &headers, &body)
     }
 
-    /// Sends a request and returns the envelope's `result` together with its
-    /// top-level `range` and `total`.
+    /// Sends a request and returns the envelope's `result` together with its top-level `range` and
+    /// `total`.
     pub(crate) async fn json_page<T: DeserializeOwned>(
         &self,
         request: ApiRequest,
@@ -84,8 +83,7 @@ impl Transport {
         envelope::check(status, &headers, &body)
     }
 
-    /// Sends a request whose successful response is UTF-8 text, not an
-    /// envelope.
+    /// Sends a request whose successful response is UTF-8 text, not an envelope.
     pub(crate) async fn text(&self, request: ApiRequest) -> Result<String> {
         let (status, headers, body) = self.send(request).await?;
         if !status.is_success() {
@@ -97,8 +95,8 @@ impl Transport {
         String::from_utf8(body.to_vec()).map_err(|e| Error::decode(&body, e))
     }
 
-    /// Sends a request whose successful response carries its result in
-    /// headers (tus upload creation) and returns them.
+    /// Sends a request whose successful response carries its result in headers (tus upload
+    /// creation) and returns them.
     pub(crate) async fn headers(&self, request: ApiRequest) -> Result<HeaderMap> {
         let (status, headers, body) = self.send(request).await?;
         if !status.is_success() {
@@ -110,8 +108,8 @@ impl Transport {
         }
     }
 
-    /// Fetches JSON (not an envelope) from a URL outside the API, such as
-    /// the delivery domain, **without** the API token.
+    /// Fetches JSON (not an envelope) from a URL outside the API, such as the delivery domain,
+    /// **without** the API token.
     pub(crate) async fn public_json<T: DeserializeOwned>(&self, url: Url) -> Result<T> {
         let method = reqwest::Method::GET;
         let builder = self.http.request(method.clone(), url.clone());

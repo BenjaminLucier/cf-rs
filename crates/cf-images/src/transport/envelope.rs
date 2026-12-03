@@ -9,8 +9,8 @@ use serde::de::DeserializeOwned;
 
 use crate::error::{ApiError, Error, Result};
 
-/// The standard v4 response envelope. Only the fields this crate uses are
-/// modelled; everything else (`messages`, `result_info`, ...) is ignored.
+/// The standard v4 response envelope. Only the fields this crate uses are modelled; everything else
+/// (`messages`, `result_info`, ...) is ignored.
 #[derive(Deserialize)]
 struct Envelope<T> {
     success: Option<bool>,
@@ -29,9 +29,8 @@ struct ErrorEnvelope {
 
 /// Turns a response into `T`, the envelope's `result`.
 ///
-/// A missing or `null` result is accepted only when `T` can be deserialized
-/// from `null` (e.g. [`serde::de::IgnoredAny`]); otherwise it is a decode
-/// error.
+/// A missing or `null` result is accepted only when `T` can be deserialized from `null` (e.g.
+/// [`serde::de::IgnoredAny`]); otherwise it is a decode error.
 pub(crate) fn parse<T: DeserializeOwned>(
     status: StatusCode,
     headers: &HeaderMap,
@@ -56,8 +55,8 @@ pub(crate) fn parse<T: DeserializeOwned>(
     }
 }
 
-/// Builds an [`Error::Api`] from an error response, parsing the envelope's
-/// `errors` if the body is one.
+/// Builds an [`Error::Api`] from an error response, parsing the envelope's `errors` if the body is
+/// one.
 pub(crate) fn api_error(status: StatusCode, headers: &HeaderMap, body: &[u8]) -> Error {
     let errors = serde_json::from_slice::<ErrorEnvelope>(body)
         .map(|e| e.errors)
@@ -69,13 +68,12 @@ pub(crate) fn api_error(status: StatusCode, headers: &HeaderMap, body: &[u8]) ->
     }
 }
 
-/// For a non-JSON success response (the blob endpoint), detects a JSON error
-/// envelope served with a 2xx status.
+/// For a non-JSON success response (the blob endpoint), detects a JSON error envelope served with a
+/// 2xx status.
 ///
-/// A defensive check: observed live (2026-10-21), a missing image's blob
-/// answers 404 with a JSON envelope, which `api_error` handles; a JSON error
-/// with a 2xx status has never been seen. It only applies to
-/// `application/json` responses, so it can't misread image bytes.
+/// A defensive check: observed live (2026-10-21), a missing image's blob answers 404 with a JSON
+/// envelope, which `api_error` handles; a JSON error with a 2xx status has never been seen. It only
+/// applies to `application/json` responses, so it can't misread image bytes.
 pub(crate) fn embedded_error(
     status: StatusCode,
     headers: &HeaderMap,
@@ -96,8 +94,8 @@ pub(crate) fn embedded_error(
     })
 }
 
-/// Parses `Retry-After` given in seconds. The HTTP-date form isn't used by
-/// the Cloudflare API and is ignored.
+/// Parses `Retry-After` given in seconds. The HTTP-date form isn't used by the Cloudflare API and
+/// is ignored.
 fn retry_after(headers: &HeaderMap) -> Option<Duration> {
     headers
         .get(reqwest::header::RETRY_AFTER)?

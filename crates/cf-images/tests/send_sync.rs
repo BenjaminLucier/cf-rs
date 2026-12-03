@@ -1,6 +1,5 @@
-//! Compile-time checks that the client is thread-safe and every returned
-//! future and stream is `Send`, so they can be spawned on a multi-threaded
-//! runtime.
+//! Compile-time checks that the client is thread-safe and every returned future and stream is
+//! `Send`, so they can be spawned on a multi-threaded runtime.
 
 use cf_images::*;
 

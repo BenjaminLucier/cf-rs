@@ -27,9 +27,8 @@ const USER_AGENT: &str = concat!("cf-stream/", env!("CARGO_PKG_VERSION"));
 
 /// A Cloudflare Stream API client for one account.
 ///
-/// `Client` is cheap to clone (it is an `Arc` inside) and can be shared
-/// across tasks. Endpoints are grouped by resource:
-/// [`videos`](Self::videos), [`direct_uploads`](Self::direct_uploads),
+/// `Client` is cheap to clone (it is an `Arc` inside) and can be shared across tasks. Endpoints are
+/// grouped by resource: [`videos`](Self::videos), [`direct_uploads`](Self::direct_uploads),
 /// [`captions`](Self::captions), [`audio_tracks`](Self::audio_tracks),
 /// [`downloads`](Self::downloads), [`signing_keys`](Self::signing_keys),
 /// [`live_inputs`](Self::live_inputs), [`live_outputs`](Self::live_outputs),
@@ -57,8 +56,8 @@ impl fmt::Debug for Client {
 }
 
 impl Client {
-    /// Starts building a client for `account_id`, authenticating with an API
-    /// token that has the **Account > Stream > Edit** (or Read) permission.
+    /// Starts building a client for `account_id`, authenticating with an API token that has the
+    /// **Account > Stream > Edit** (or Read) permission.
     ///
     /// ```
     /// # fn run() -> cf_stream::Result<()> {
@@ -79,8 +78,8 @@ impl Client {
         }
     }
 
-    /// Builds a client with default settings. Shorthand for
-    /// `Client::builder(account_id, api_token).build()`.
+    /// Builds a client with default settings. Shorthand for `Client::builder(account_id,
+    /// api_token).build()`.
     ///
     /// # Errors
     ///
@@ -110,8 +109,8 @@ impl Client {
         self.inner.account_id()
     }
 
-    /// Video endpoints: get, update, delete, list, upload, copy, clip,
-    /// storage usage and signed tokens.
+    /// Video endpoints: get, update, delete, list, upload, copy, clip, storage usage and signed
+    /// tokens.
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -244,8 +243,8 @@ impl fmt::Debug for ClientBuilder {
 }
 
 impl ClientBuilder {
-    /// Overrides the API base URL (default [`DEFAULT_BASE_URL`]). Useful for
-    /// tests against a mock server. A missing trailing slash is added.
+    /// Overrides the API base URL (default [`DEFAULT_BASE_URL`]). Useful for tests against a mock
+    /// server. A missing trailing slash is added.
     ///
     /// ```
     /// # fn run() -> cf_stream::Result<()> {
@@ -259,9 +258,8 @@ impl ClientBuilder {
         self
     }
 
-    /// Sets a timeout for each request, covering connecting, sending the
-    /// request and reading the whole response body. No timeout is set by
-    /// default.
+    /// Sets a timeout for each request, covering connecting, sending the request and reading the
+    /// whole response body. No timeout is set by default.
     ///
     /// ```
     /// # fn run() -> cf_stream::Result<()> {
@@ -279,8 +277,8 @@ impl ClientBuilder {
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] if the account ID is empty or the base URL is
-    /// invalid; [`Error::Http`] if the HTTP client can't be built.
+    /// [`Error::InvalidInput`] if the account ID is empty or the base URL is invalid;
+    /// [`Error::Http`] if the HTTP client can't be built.
     ///
     /// ```
     /// # fn run() -> cf_stream::Result<()> {

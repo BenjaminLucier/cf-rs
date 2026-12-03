@@ -10,9 +10,8 @@ pub(crate) enum Body {
     Multipart(Form),
 }
 
-/// One API call. `segments` are relative to `accounts/{account_id}/stream/`
-/// and are percent-encoded individually, so an ID containing `/` stays one
-/// path segment.
+/// One API call. `segments` are relative to `accounts/{account_id}/stream/` and are percent-encoded
+/// individually, so an ID containing `/` stays one path segment.
 pub(crate) struct ApiRequest {
     pub(crate) method: Method,
     pub(crate) segments: Vec<String>,

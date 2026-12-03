@@ -1,7 +1,7 @@
 //! Delivery URL builder (no HTTP).
 //!
-//! Images are served from `https://imagedelivery.net/{account_hash}/{image_id}/{variant}`.
-//! The account hash is **not** the account ID: see [`AccountHash`].
+//! Images are served from `https://imagedelivery.net/{account_hash}/{image_id}/{variant}`. The
+//! account hash is **not** the account ID: see [`AccountHash`].
 
 use std::fmt;
 
@@ -113,10 +113,10 @@ impl Delivery {
         self.build(image_id, variant.as_str())
     }
 
-    /// The URL of `image_id` resized on the fly with
-    /// [flexible variant](https://developers.cloudflare.com/images/transform-images/flexible-variants/)
-    /// options. Flexible variants must be enabled for the account, and don't
-    /// work for images that require signed URLs unless the URL is signed.
+    /// The URL of `image_id` resized on the fly with [flexible
+    /// variant](https://developers.cloudflare.com/images/transform-images/flexible-variants/)
+    /// options. Flexible variants must be enabled for the account, and don't work for images that
+    /// require signed URLs unless the URL is signed.
     ///
     /// ```
     /// use cf_images::{AccountHash, Delivery, Fit, FlexibleVariant};
@@ -142,8 +142,8 @@ impl Delivery {
     }
 }
 
-/// Options for a flexible variant, rendered as comma-separated `key=value`
-/// pairs in the order they were set (e.g. `w=400,h=300,fit=cover`).
+/// Options for a flexible variant, rendered as comma-separated `key=value` pairs in the order they
+/// were set (e.g. `w=400,h=300,fit=cover`).
 ///
 /// ```
 /// use cf_images::FlexibleVariant;
@@ -167,8 +167,7 @@ impl FlexibleVariant {
         Self::default()
     }
 
-    /// Sets an arbitrary option (`key=value`), replacing an earlier value for
-    /// the same key.
+    /// Sets an arbitrary option (`key=value`), replacing an earlier value for the same key.
     ///
     /// ```
     /// let v = cf_images::FlexibleVariant::new().option("rotate", 90);

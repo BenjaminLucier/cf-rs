@@ -215,8 +215,8 @@ async fn list_sends_filters_and_reads_counts() {
 
 #[tokio::test]
 async fn list_with_counts_reads_nested_result() {
-    // With `include_counts`, the live API nests the videos and counts in
-    // `result` (unlike the API reference, which puts the counts beside it).
+    // With `include_counts`, the live API nests the videos and counts in `result` (unlike the API
+    // reference, which puts the counts beside it).
     let (server, client) = setup().await;
     mock("GET", "")
         .and(query_param("include_counts", "true"))
@@ -270,8 +270,8 @@ fn uids(videos: &[Video]) -> Vec<&str> {
         .collect()
 }
 
-// The live API treats `before` as exclusive and `after` as inclusive (see the
-// `list_date_bounds` live test); these mocks behave the same way.
+// The live API treats `before` as exclusive and `after` as inclusive (see the `list_date_bounds`
+// live test); these mocks behave the same way.
 
 #[tokio::test]
 async fn list_all_newest_first_pages_by_exclusive_before() {
@@ -290,8 +290,8 @@ async fn list_all_newest_first_pages_by_exclusive_before() {
         .expect(1)
         .mount(&server)
         .await;
-    // `before` is exclusive, so `b` doesn't come back. The full timestamp
-    // (with microseconds) is passed through unchanged.
+    // `before` is exclusive, so `b` doesn't come back. The full timestamp (with microseconds) is
+    // passed through unchanged.
     mock("GET", "")
         .and(query_param("before", t2))
         .respond_with(envelope_with(json!([v("c", t1)]), json!({"range": 0})))
@@ -325,8 +325,8 @@ async fn list_all_oldest_first_steps_past_inclusive_after() {
         .expect(1)
         .mount(&server)
         .await;
-    // `after` is inclusive, so the next page starts 1µs past `a`. With
-    // `limit(1)` an inclusive bound would return `a` forever.
+    // `after` is inclusive, so the next page starts 1µs past `a`. With `limit(1)` an inclusive
+    // bound would return `a` forever.
     mock("GET", "")
         .and(query_param("after", "2024-01-01T00:00:01.000002Z"))
         .respond_with(envelope_with(json!([v("b", t2)]), json!({"range": 1})))
@@ -354,8 +354,8 @@ async fn list_all_oldest_first_steps_past_inclusive_after() {
 
 #[tokio::test]
 async fn list_all_oldest_first_dedupes_when_time_unparseable() {
-    // If `created` can't be parsed, the inclusive bound is reused and the
-    // repeated boundary video is dropped.
+    // If `created` can't be parsed, the inclusive bound is reused and the repeated boundary video
+    // is dropped.
     let (server, client) = setup().await;
     mock("GET", "")
         .and(query_param_is_missing("after"))
@@ -435,8 +435,8 @@ async fn list_all_errors_instead_of_looping_on_identical_timestamps() {
         .expect(2)
         .mount(&server)
         .await;
-    // Only possible oldest first with an unparseable time, where the
-    // inclusive `after` keeps returning the same videos.
+    // Only possible oldest first with an unparseable time, where the inclusive `after` keeps
+    // returning the same videos.
     let mut stream = std::pin::pin!(client.videos().list().asc(true).limit(2).into_stream());
     let mut seen = Vec::new();
     let err = loop {

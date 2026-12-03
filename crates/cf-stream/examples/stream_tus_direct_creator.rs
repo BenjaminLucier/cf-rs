@@ -1,7 +1,6 @@
-//! Create a one-time tus URL for an end user's large upload. A browser
-//! client such as tus-js-client or Uppy then uploads to it without your API
-//! token. In a web app, return `location` to the browser (and expose the
-//! `Location` header with `Access-Control-Expose-Headers`).
+//! Create a one-time tus URL for an end user's large upload. A browser client such as tus-js-client
+//! or Uppy then uploads to it without your API token. In a web app, return `location` to the
+//! browser (and expose the `Location` header with `Access-Control-Expose-Headers`).
 //!
 //! ```sh
 //! CF_ACCOUNT_ID=... CF_API_TOKEN=... cargo run --example stream_tus_direct_creator -- 1500000000

@@ -1,5 +1,5 @@
-//! The account's video webhook: Cloudflare POSTs a [`Video`](crate::Video)
-//! to it when a video finishes processing (successfully or not).
+//! The account's video webhook: Cloudflare POSTs a [`Video`](crate::Video) to it when a video
+//! finishes processing (successfully or not).
 
 use std::fmt;
 
@@ -19,8 +19,7 @@ pub struct Webhooks<'a> {
     client: &'a Client,
 }
 
-/// The account's webhook subscription. Its `Debug` output never contains
-/// the secret.
+/// The account's webhook subscription. Its `Debug` output never contains the secret.
 #[derive(Clone, Deserialize)]
 #[serde(from = "RawWebhook")]
 #[non_exhaustive]
@@ -29,15 +28,14 @@ pub struct Webhook {
     pub notification_url: Option<String>,
     /// When the subscription was last changed.
     pub modified: Option<String>,
-    /// The secret for verifying notifications. Use
-    /// [`secret`](Self::secret) to read it, or pass it to
-    /// `WebhookVerifier` (feature `webhooks`).
+    /// The secret for verifying notifications. Use [`secret`](Self::secret) to read it, or pass it
+    /// to `WebhookVerifier` (feature `webhooks`).
     pub secret: Option<SecretString>,
 }
 
-/// API quirk: the API sends the URL as `notificationUrl`,
-/// `notification_url`, or both (the reference example shows both), so a
-/// plain `#[serde(alias)]` would fail with a duplicate-field error.
+/// API quirk: the API sends the URL as `notificationUrl`, `notification_url`, or both (the
+/// reference example shows both), so a plain `#[serde(alias)]` would fail with a duplicate-field
+/// error.
 #[derive(Deserialize)]
 struct RawWebhook {
     #[serde(rename = "notificationUrl")]
@@ -91,9 +89,8 @@ impl<'a> Webhooks<'a> {
 
     /// Fetches the webhook subscription.
     ///
-    /// With no subscription, Cloudflare answers 404 ("No active webhook
-    /// found"), so the error's [`is_not_found`](crate::Error::is_not_found)
-    /// is `true`.
+    /// With no subscription, Cloudflare answers 404 ("No active webhook found"), so the error's
+    /// [`is_not_found`](crate::Error::is_not_found) is `true`.
     ///
     /// `GET /accounts/{account_id}/stream/webhook`
     ///
@@ -111,9 +108,8 @@ impl<'a> Webhooks<'a> {
         self.client.inner.json(ApiRequest::get(["webhook"])).await
     }
 
-    /// Subscribes `url` to notifications, replacing any existing
-    /// subscription (an account has one). The URL must be publicly
-    /// reachable over HTTP(S).
+    /// Subscribes `url` to notifications, replacing any existing subscription (an account has one).
+    /// The URL must be publicly reachable over HTTP(S).
     ///
     /// `PUT /accounts/{account_id}/stream/webhook`
     ///

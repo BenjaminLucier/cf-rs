@@ -18,8 +18,7 @@ use request::Body;
 use crate::error::{Error, Result};
 use crate::types::AccountId;
 
-/// Executes [`ApiRequest`]s for one account: builds the URL, authenticates
-/// and parses the response.
+/// Executes [`ApiRequest`]s for one account: builds the URL, authenticates and parses the response.
 pub(crate) struct Transport {
     http: reqwest::Client,
     base_url: Url,

@@ -1,10 +1,10 @@
 //! Offline signed playback tokens (feature `signing`).
 //!
-//! Implements Cloudflare's
-//! [self-signed token](https://developers.cloudflare.com/stream/viewing-videos/securing-your-stream/)
-//! format: an RS256 JSON Web Token whose header carries the signing key's ID
-//! (`kid`) and whose claims name the video (`sub`), the expiry (`exp`) and
-//! optional restrictions. The token replaces the video ID in delivery URLs.
+//! Implements Cloudflare's [self-signed
+//! token](https://developers.cloudflare.com/stream/viewing-videos/securing-your-stream/) format: an
+//! RS256 JSON Web Token whose header carries the signing key's ID (`kid`) and whose claims name the
+//! video (`sub`), the expiry (`exp`) and optional restrictions. The token replaces the video ID in
+//! delivery URLs.
 
 use std::fmt;
 use std::time::{Duration, SystemTime};
@@ -21,12 +21,11 @@ use crate::error::{Error, Result};
 use crate::keys::SigningKey;
 use crate::types::SigningKeyId;
 
-/// Signs playback tokens locally with a Stream signing key, without an API
-/// call per token. Its `Debug` output never contains the key.
+/// Signs playback tokens locally with a Stream signing key, without an API call per token. Its
+/// `Debug` output never contains the key.
 ///
-/// Create a key once with [`SigningKeys::create`](crate::SigningKeys::create)
-/// and store its ID and PEM; Cloudflare doesn't return the key material
-/// again.
+/// Create a key once with [`SigningKeys::create`](crate::SigningKeys::create) and store its ID and
+/// PEM; Cloudflare doesn't return the key material again.
 ///
 /// ```no_run
 /// use std::time::Duration;
@@ -72,9 +71,8 @@ impl TokenSigner {
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] if the key ID is empty or the key can't be
-    /// parsed as an RSA private key of at least 2048 bits. The message never
-    /// contains key material.
+    /// [`Error::InvalidInput`] if the key ID is empty or the key can't be parsed as an RSA private
+    /// key of at least 2048 bits. The message never contains key material.
     ///
     /// ```
     /// let err = cf_stream::TokenSigner::new("key-id", "not a key").unwrap_err();
@@ -92,13 +90,11 @@ impl TokenSigner {
         })
     }
 
-    /// A signer for a key just returned by
-    /// [`SigningKeys::create`](crate::SigningKeys::create).
+    /// A signer for a key just returned by [`SigningKeys::create`](crate::SigningKeys::create).
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] if the key has no ID or PEM, or the PEM is
-    /// invalid.
+    /// [`Error::InvalidInput`] if the key has no ID or PEM, or the PEM is invalid.
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -129,9 +125,8 @@ impl TokenSigner {
         &self.key_id
     }
 
-    /// Starts a token for `subject`: a video ID, or a live input ID for a
-    /// live stream. Configure it with the returned builder and call
-    /// [`sign`](TokenBuilder::sign).
+    /// Starts a token for `subject`: a video ID, or a live input ID for a live stream. Configure it
+    /// with the returned builder and call [`sign`](TokenBuilder::sign).
     ///
     /// ```no_run
     /// # fn run(signer: cf_stream::TokenSigner) -> cf_stream::Result<()> {
@@ -262,9 +257,8 @@ impl TokenBuilder<'_> {
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] if the subject is empty, a time is before
-    /// 1970, the token would expire before it becomes valid, or the access
-    /// rules are invalid.
+    /// [`Error::InvalidInput`] if the subject is empty, a time is before 1970, the token would
+    /// expire before it becomes valid, or the access rules are invalid.
     ///
     /// ```no_run
     /// # fn run(signer: cf_stream::TokenSigner) -> cf_stream::Result<()> {
@@ -351,11 +345,10 @@ mod tests {
     use ring::signature::{RSA_PKCS1_2048_8192_SHA256, UnparsedPublicKey};
     use std::time::UNIX_EPOCH;
 
-    // A throwaway 2048-bit key generated for these tests only, with
-    // `openssl genrsa -traditional 2048` (PKCS#1) and converted with
-    // `openssl pkcs8 -topk8 -nocrypt` (PKCS#8). It protects nothing. The
-    // fixtures are base64-wrapped, the way the API returns keys, so the
-    // repository holds no raw PEM blocks for secret scanners to flag.
+    // A throwaway 2048-bit key generated for these tests only, with `openssl genrsa -traditional
+    // 2048` (PKCS#1) and converted with `openssl pkcs8 -topk8 -nocrypt` (PKCS#8). It protects
+    // nothing. The fixtures are base64-wrapped, the way the API returns keys, so the repository
+    // holds no raw PEM blocks for secret scanners to flag.
     const PKCS1_B64: &str = include_str!("../tests/fixtures/test_rsa_pkcs1.pem.b64");
     const PKCS8_B64: &str = include_str!("../tests/fixtures/test_rsa_pkcs8.pem.b64");
 

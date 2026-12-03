@@ -1,10 +1,9 @@
 //! Identifier newtypes.
 //!
-//! These wrap plain strings so that, for example, an image ID can't be passed
-//! where a variant name is expected. They don't validate their contents:
-//! Cloudflare is the source of truth for what is a valid identifier. Empty
-//! identifiers are rejected with [`Error::InvalidInput`](crate::Error::InvalidInput)
-//! when a request is sent.
+//! These wrap plain strings so that, for example, an image ID can't be passed where a variant name
+//! is expected. They don't validate their contents: Cloudflare is the source of truth for what is a
+//! valid identifier. Empty identifiers are rejected with
+//! [`Error::InvalidInput`](crate::Error::InvalidInput) when a request is sent.
 
 use std::fmt;
 
@@ -81,11 +80,11 @@ macro_rules! string_newtype {
 }
 
 string_newtype! {
-    /// A Cloudflare account ID: the 32-character hex identifier used in API
-    /// paths (`/accounts/{account_id}/...`).
+    /// A Cloudflare account ID: the 32-character hex identifier used in API paths
+    /// (`/accounts/{account_id}/...`).
     ///
-    /// Find it in the dashboard sidebar, or under **Images > Overview**.
-    /// This is **not** the [`AccountHash`] used in delivery URLs.
+    /// Find it in the dashboard sidebar, or under **Images > Overview**. This is **not** the
+    /// [`AccountHash`] used in delivery URLs.
     ///
     /// ```
     /// let id = cf_images::AccountId::new("023e105f4ecef8ad9ca31a8372d0c353");
@@ -98,10 +97,9 @@ string_newtype! {
     /// The account hash used in image delivery URLs
     /// (`https://imagedelivery.net/{account_hash}/...`).
     ///
-    /// It is shown on the **Images > Overview** page of the dashboard and in
-    /// the `variants` URLs of every [`Image`](crate::Image). It is a different
-    /// value from the [`AccountId`]: the API uses the account ID, and the
-    /// delivery network uses the account hash.
+    /// It is shown on the **Images > Overview** page of the dashboard and in the `variants` URLs of
+    /// every [`Image`](crate::Image). It is a different value from the [`AccountId`]: the API uses
+    /// the account ID, and the delivery network uses the account hash.
     ///
     /// ```
     /// let hash = cf_images::AccountHash::new("ZWd9g1K7eljCn_KDTu_MWA");
@@ -111,8 +109,8 @@ string_newtype! {
 }
 
 string_newtype! {
-    /// An image identifier: either a Cloudflare-generated UUID or a custom ID
-    /// set at upload time. Custom IDs may contain `/`.
+    /// An image identifier: either a Cloudflare-generated UUID or a custom ID set at upload time.
+    /// Custom IDs may contain `/`.
     ///
     /// ```
     /// let id = cf_images::ImageId::from("2cdc28f0-017a-49c4-9ed7-87056c83901");
@@ -122,8 +120,8 @@ string_newtype! {
 }
 
 string_newtype! {
-    /// A variant name such as `public` or `thumbnail` (alphanumeric, at most
-    /// 99 characters). Variant names double as variant IDs in the API.
+    /// A variant name such as `public` or `thumbnail` (alphanumeric, at most 99 characters).
+    /// Variant names double as variant IDs in the API.
     ///
     /// ```
     /// let v = cf_images::VariantName::new("thumbnail");
@@ -133,8 +131,8 @@ string_newtype! {
 }
 
 string_newtype! {
-    /// The name of an image signing key (alphanumeric, at most 20 characters).
-    /// Every account has a key named `default`.
+    /// The name of an image signing key (alphanumeric, at most 20 characters). Every account has a
+    /// key named `default`.
     ///
     /// ```
     /// let k = cf_images::SigningKeyName::new("default");
@@ -153,8 +151,7 @@ pub(crate) fn require_non_empty(kind: &str, value: &str) -> crate::Result<()> {
     }
 }
 
-/// The wire value of a string enum, or `None` if it can't be serialized
-/// (an `Unknown` variant).
+/// The wire value of a string enum, or `None` if it can't be serialized (an `Unknown` variant).
 pub(crate) fn wire_str<T: serde::Serialize>(value: &T) -> Option<String> {
     match serde_json::to_value(value) {
         Ok(serde_json::Value::String(s)) => Some(s),

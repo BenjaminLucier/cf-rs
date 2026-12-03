@@ -55,8 +55,8 @@ impl<'a> Captions<'a> {
         Self { client }
     }
 
-    /// Lists a video's caption tracks, including generated tracks that are
-    /// still in progress or failed.
+    /// Lists a video's caption tracks, including generated tracks that are still in progress or
+    /// failed.
     ///
     /// `GET /accounts/{account_id}/stream/{video_id}/captions`
     ///
@@ -93,11 +93,9 @@ impl<'a> Captions<'a> {
         self.client.inner.json(request).await
     }
 
-    /// Uploads a `WebVTT` file (at most 10 MB) for a language, replacing any
-    /// existing track for it.
+    /// Uploads a `WebVTT` file (at most 10 MB) for a language, replacing any existing track for it.
     ///
-    /// `PUT /accounts/{account_id}/stream/{video_id}/captions/{language}`
-    /// (multipart/form-data)
+    /// `PUT /accounts/{account_id}/stream/{video_id}/captions/{language}` (multipart/form-data)
     ///
     /// # Errors
     ///
@@ -129,9 +127,9 @@ impl<'a> Captions<'a> {
         self.client.inner.json(request).await
     }
 
-    /// Starts generating captions for a language with AI. The video must be
-    /// ready, and any existing track for the language must be deleted
-    /// first. Poll [`get`](Self::get) until the status is `Ready`.
+    /// Starts generating captions for a language with AI. The video must be ready, and any existing
+    /// track for the language must be deleted first. Poll [`get`](Self::get) until the status is
+    /// `Ready`.
     ///
     /// `POST /accounts/{account_id}/stream/{video_id}/captions/{language}/generate`
     ///

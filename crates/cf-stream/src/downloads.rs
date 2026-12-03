@@ -53,8 +53,8 @@ pub struct Download {
     pub status: Option<DownloadStatus>,
     /// Generation progress from `0` to `100`.
     pub percent_complete: Option<f64>,
-    /// The download URL. For videos that require signed URLs, replace the
-    /// video ID in it with a token created with `downloadable` set.
+    /// The download URL. For videos that require signed URLs, replace the video ID in it with a
+    /// token created with `downloadable` set.
     pub url: Option<String>,
 }
 
