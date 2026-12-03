@@ -1,8 +1,8 @@
 //! Webhook signature verification (feature `webhooks`).
 //!
-//! Cloudflare signs each notification with the webhook secret and sends `Webhook-Signature:
-//! time=<unix seconds>,sig1=<hex HMAC-SHA256>`, where the HMAC covers `"{time}.{raw body}"`. See
-//! Cloudflare's [webhook
+//! Cloudflare signs each notification with the webhook secret and sends
+//! `Webhook-Signature: time=<unix seconds>,sig1=<hex HMAC-SHA256>`, where the HMAC covers
+//! `"{time}.{raw body}"`. See Cloudflare's [webhook
 //! guide](https://developers.cloudflare.com/stream/manage-video-library/using-webhooks/).
 
 use std::fmt;

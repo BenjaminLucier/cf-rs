@@ -34,8 +34,8 @@ pub enum Error {
     #[error("HTTP request failed")]
     Http(#[source] reqwest::Error),
 
-    /// Cloudflare returned an error: a non-2xx status, or a response envelope with `"success":
-    /// false`.
+    /// Cloudflare returned an error: a non-2xx status, or a response envelope with
+    /// `"success": false`.
     #[error("Cloudflare API error (HTTP {status}): {}", DisplayErrors(errors))]
     #[non_exhaustive]
     Api {
@@ -169,8 +169,8 @@ impl From<reqwest::Error> for Error {
     }
 }
 
-/// One entry of the `errors` array in a Cloudflare error response, e.g. `{"code": 5404, "message":
-/// "Not found"}`.
+/// One entry of the `errors` array in a Cloudflare error response, e.g.
+/// `{"code": 5404, "message": "Not found"}`.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[non_exhaustive]
 pub struct ApiError {

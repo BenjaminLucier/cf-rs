@@ -78,8 +78,8 @@ impl Client {
         }
     }
 
-    /// Builds a client with default settings. Shorthand for `Client::builder(account_id,
-    /// api_token).build()`.
+    /// Builds a client with default settings. Shorthand for
+    /// `Client::builder(account_id, api_token).build()`.
     ///
     /// # Errors
     ///

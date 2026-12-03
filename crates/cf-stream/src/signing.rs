@@ -345,10 +345,11 @@ mod tests {
     use ring::signature::{RSA_PKCS1_2048_8192_SHA256, UnparsedPublicKey};
     use std::time::UNIX_EPOCH;
 
-    // A throwaway 2048-bit key generated for these tests only, with `openssl genrsa -traditional
-    // 2048` (PKCS#1) and converted with `openssl pkcs8 -topk8 -nocrypt` (PKCS#8). It protects
-    // nothing. The fixtures are base64-wrapped, the way the API returns keys, so the repository
-    // holds no raw PEM blocks for secret scanners to flag.
+    // A throwaway 2048-bit key generated for these tests only, with
+    // `openssl genrsa -traditional 2048` (PKCS#1) and converted with
+    // `openssl pkcs8 -topk8 -nocrypt` (PKCS#8). It protects nothing. The fixtures are
+    // base64-wrapped, the way the API returns keys, so the repository holds no raw PEM blocks for
+    // secret scanners to flag.
     const PKCS1_B64: &str = include_str!("../tests/fixtures/test_rsa_pkcs1.pem.b64");
     const PKCS8_B64: &str = include_str!("../tests/fixtures/test_rsa_pkcs8.pem.b64");
 

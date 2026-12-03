@@ -46,11 +46,11 @@ pub struct DirectUpload {
 /// A resumable (tus) upload created by [`DirectUploads::create_tus`].
 ///
 /// Send the file to [`location`](Self::location) with any [tus
-/// 1.0](https://tus.io/protocols/resumable-upload) client: `PATCH` requests with `Tus-Resumable:
-/// 1.0.0`, `Upload-Offset` and `Content-Type: application/offset+octet-stream`, in chunks of at
-/// least 5 MiB that are multiples of 256 KiB (except the last). Unless the upload was created with
-/// [`direct_user`](TusUploadRequest::direct_user), every request must also carry your API token as
-/// `Authorization: Bearer ...`.
+/// 1.0](https://tus.io/protocols/resumable-upload) client: `PATCH` requests with
+/// `Tus-Resumable: 1.0.0`, `Upload-Offset` and `Content-Type: application/offset+octet-stream`, in
+/// chunks of at least 5 MiB that are multiples of 256 KiB (except the last). Unless the upload was
+/// created with [`direct_user`](TusUploadRequest::direct_user), every request must also carry your
+/// API token as `Authorization: Bearer ...`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct TusUpload {
