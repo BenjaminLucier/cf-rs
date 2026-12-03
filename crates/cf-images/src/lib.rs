@@ -142,8 +142,6 @@
 // The crate docs link to `UrlSigner`, which only exists with `signing`.
 #![cfg_attr(not(feature = "signing"), allow(rustdoc::broken_intra_doc_links))]
 #![cfg_attr(docsrs, feature(doc_cfg))]
-#![deny(missing_docs)]
-#![warn(rust_2018_idioms, unreachable_pub)]
 
 mod client;
 mod delivery;

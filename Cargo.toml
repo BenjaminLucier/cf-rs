@@ -35,4 +35,16 @@ wiremock = "0.6.5"
 anyhow = "1.0.104"
 
 [workspace.lints.rust]
+unsafe_code = "deny"
 unexpected_cfgs = { level = "warn", check-cfg = ["cfg(docsrs)"] }
+rust_2018_idioms = { level = "warn", priority = -1 }
+# Published libraries: every public item is documented and nothing is `pub` by accident.
+missing_docs = "warn"
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+allow_attributes_without_reason = "warn"
+# Flags nearly every getter and constructor; `#[must_use]` goes where dropping the value is a
+# real bug (builders, guards, `Result`-like types), by judgment, not by count.
+must_use_candidate = "allow"
