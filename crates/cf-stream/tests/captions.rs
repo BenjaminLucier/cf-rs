@@ -1,3 +1,5 @@
+//! The caption endpoints, against a mock of the Cloudflare API.
+
 mod common;
 
 use cf_stream::{CaptionStatus, Error};

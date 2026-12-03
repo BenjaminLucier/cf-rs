@@ -120,7 +120,7 @@ pub(crate) fn api_error(status: StatusCode, headers: &HeaderMap, body: &[u8]) ->
     }
 }
 
-/// For a non-JSON success response (WebVTT captions), detects a JSON error
+/// For a non-JSON success response (`WebVTT` captions), detects a JSON error
 /// envelope served with a 2xx status.
 pub(crate) fn embedded_error(
     status: StatusCode,
@@ -145,6 +145,11 @@ pub(crate) fn embedded_error(
 /// Accepts a count given as a JSON number or a numeric string; anything else
 /// (including `null`) is `None`, so an unexpected shape never fails a
 /// response that is otherwise fine.
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "a float count saturates, as `as` does"
+)]
 fn lenient_count<'de, D: serde::Deserializer<'de>>(de: D) -> Result<Option<u64>, D::Error> {
     Ok(match serde_json::Value::deserialize(de)? {
         serde_json::Value::Number(n) => n
@@ -198,7 +203,7 @@ mod tests {
     fn null_result_is_an_error_for_structs() {
         #[derive(Debug, Deserialize)]
         struct S {
-            #[allow(dead_code)]
+            #[expect(dead_code, reason = "only deserialized")]
             a: u32,
         }
         let body = br#"{"success":true,"errors":[],"messages":[],"result":null}"#;
@@ -219,7 +224,7 @@ mod tests {
         let err =
             parse::<IgnoredAny>(StatusCode::BAD_GATEWAY, &HeaderMap::new(), b"<html>").unwrap_err();
         assert_eq!(err.status(), Some(502));
-        assert!(err.api_errors().is_empty());
+        assert_eq!(err.api_errors(), []);
     }
 
     #[test]

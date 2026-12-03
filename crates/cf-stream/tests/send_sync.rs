@@ -25,8 +25,7 @@ fn client_is_send_sync_clone() {
     }
 }
 
-#[allow(dead_code, unused_must_use)]
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments, reason = "one parameter per ID type")]
 fn futures_are_send(
     client: &Client,
     video: &VideoId,

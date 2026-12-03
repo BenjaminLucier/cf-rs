@@ -4,7 +4,7 @@
 use std::fmt;
 
 use reqwest::{Method, Url};
-use secrecy::{ExposeSecret, SecretString};
+use secrecy::SecretString;
 use serde::Deserialize;
 use serde_json::json;
 
@@ -68,7 +68,9 @@ impl Webhook {
     /// # Ok(()) }
     /// ```
     pub fn secret(&self) -> Option<&str> {
-        self.secret.as_ref().map(|s| s.expose_secret())
+        self.secret
+            .as_ref()
+            .map(secrecy::ExposeSecret::expose_secret)
     }
 }
 
@@ -95,6 +97,10 @@ impl<'a> Webhooks<'a> {
     ///
     /// `GET /accounts/{account_id}/stream/webhook`
     ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
     /// let webhook = client.webhooks().get().await?;
@@ -110,6 +116,10 @@ impl<'a> Webhooks<'a> {
     /// reachable over HTTP(S).
     ///
     /// `PUT /accounts/{account_id}/stream/webhook`
+    ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -127,6 +137,10 @@ impl<'a> Webhooks<'a> {
     /// Removes the webhook subscription.
     ///
     /// `DELETE /accounts/{account_id}/stream/webhook`
+    ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {

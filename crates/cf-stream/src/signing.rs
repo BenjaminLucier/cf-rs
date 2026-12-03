@@ -58,7 +58,7 @@ impl fmt::Debug for TokenSigner {
         f.debug_struct("TokenSigner")
             .field("key_id", &self.key_id)
             .field("key", &"[REDACTED]")
-            .finish()
+            .finish_non_exhaustive()
     }
 }
 

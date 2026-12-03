@@ -138,11 +138,11 @@ async fn full_lifecycle() -> Result<()> {
             "private image served without signature"
         );
 
-        let signed = signer.sign_for(&url, Duration::from_secs(300))?;
-        let response = http.get(signed.clone()).send().await?;
+        let signed_url = signer.sign_for(&url, Duration::from_secs(300))?;
+        let response = http.get(signed_url.clone()).send().await?;
         assert!(
             response.status().is_success(),
-            "signed URL {signed} returned {}",
+            "signed URL {signed_url} returned {}",
             response.status()
         );
     }

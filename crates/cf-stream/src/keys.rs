@@ -4,7 +4,7 @@
 use std::fmt;
 
 use reqwest::Method;
-use secrecy::{ExposeSecret, SecretString};
+use secrecy::SecretString;
 use serde::{Deserialize, Serialize};
 
 use crate::client::Client;
@@ -49,7 +49,7 @@ impl SigningKey {
     /// # Ok(()) }
     /// ```
     pub fn pem(&self) -> Option<&str> {
-        self.pem.as_ref().map(|v| v.expose_secret())
+        self.pem.as_ref().map(secrecy::ExposeSecret::expose_secret)
     }
 
     /// Exposes the base64-encoded JWK private key.
@@ -61,7 +61,7 @@ impl SigningKey {
     /// # Ok(()) }
     /// ```
     pub fn jwk(&self) -> Option<&str> {
-        self.jwk.as_ref().map(|v| v.expose_secret())
+        self.jwk.as_ref().map(secrecy::ExposeSecret::expose_secret)
     }
 }
 
@@ -96,6 +96,10 @@ impl<'a> SigningKeys<'a> {
     ///
     /// `POST /accounts/{account_id}/stream/keys`
     ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
     /// let key = client.signing_keys().create().await?;
@@ -110,6 +114,10 @@ impl<'a> SigningKeys<'a> {
     /// Lists the account's signing keys.
     ///
     /// `GET /accounts/{account_id}/stream/keys`
+    ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -129,6 +137,10 @@ impl<'a> SigningKeys<'a> {
     /// Deletes a signing key. Tokens signed with it stop working.
     ///
     /// `DELETE /accounts/{account_id}/stream/keys/{key_id}`
+    ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {

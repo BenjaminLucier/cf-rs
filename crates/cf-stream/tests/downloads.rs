@@ -1,3 +1,5 @@
+//! The download endpoints, against a mock of the Cloudflare API.
+
 mod common;
 
 use cf_stream::{DownloadStatus, DownloadType};

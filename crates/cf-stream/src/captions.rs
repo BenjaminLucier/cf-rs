@@ -1,4 +1,4 @@
-//! Captions and subtitles: WebVTT uploads and AI-generated captions.
+//! Captions and subtitles: `WebVTT` uploads and AI-generated captions.
 
 use bytes::Bytes;
 use reqwest::Method;
@@ -60,6 +60,10 @@ impl<'a> Captions<'a> {
     ///
     /// `GET /accounts/{account_id}/stream/{video_id}/captions`
     ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
     /// let captions = client.captions().list(&"ea95132c15732412d22c1476fa83f27a".into()).await?;
@@ -75,6 +79,10 @@ impl<'a> Captions<'a> {
     ///
     /// `GET /accounts/{account_id}/stream/{video_id}/captions/{language}`
     ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
     /// let caption = client.captions().get(&"ea95132c15732412d22c1476fa83f27a".into(), "en").await?;
@@ -85,11 +93,15 @@ impl<'a> Captions<'a> {
         self.client.inner.json(request).await
     }
 
-    /// Uploads a WebVTT file (at most 10 MB) for a language, replacing any
+    /// Uploads a `WebVTT` file (at most 10 MB) for a language, replacing any
     /// existing track for it.
     ///
     /// `PUT /accounts/{account_id}/stream/{video_id}/captions/{language}`
     /// (multipart/form-data)
+    ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -123,6 +135,10 @@ impl<'a> Captions<'a> {
     ///
     /// `POST /accounts/{account_id}/stream/{video_id}/captions/{language}/generate`
     ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
     /// let caption = client
@@ -143,6 +159,10 @@ impl<'a> Captions<'a> {
     ///
     /// `DELETE /accounts/{account_id}/stream/{video_id}/captions/{language}`
     ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
     /// client.captions().delete(&"ea95132c15732412d22c1476fa83f27a".into(), "en").await?;
@@ -153,9 +173,13 @@ impl<'a> Captions<'a> {
         self.client.inner.empty(request).await
     }
 
-    /// Downloads a caption track as WebVTT text.
+    /// Downloads a caption track as `WebVTT` text.
     ///
     /// `GET /accounts/{account_id}/stream/{video_id}/captions/{language}/vtt`
+    ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {

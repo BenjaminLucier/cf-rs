@@ -282,6 +282,10 @@ impl<'a> Videos<'a> {
     ///
     /// `GET /accounts/{account_id}/stream/{video_id}`
     ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
     /// let video = client.videos().get(&"ea95132c15732412d22c1476fa83f27a".into()).await?;
@@ -296,6 +300,11 @@ impl<'a> Videos<'a> {
     /// Updates a video's settings.
     ///
     /// `POST /accounts/{account_id}/stream/{video_id}`
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`](crate::Error::InvalidInput) if the changes can't be serialized; otherwise as for any API call
+    /// (see [Errors and retries](crate#errors-and-retries)).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -319,6 +328,10 @@ impl<'a> Videos<'a> {
     /// Deletes a video and its captions, downloads and audio tracks.
     ///
     /// `DELETE /accounts/{account_id}/stream/{video_id}`
+    ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -552,6 +565,7 @@ impl UpdateVideo {
     /// ```
     /// let update = cf_stream::UpdateVideo::new().meta(&serde_json::json!({ "name": "v2" }));
     /// ```
+    #[must_use]
     pub fn meta<T: Serialize + ?Sized>(mut self, meta: &T) -> Self {
         self.meta = Some(Metadata::capture(meta));
         self
@@ -562,6 +576,7 @@ impl UpdateVideo {
     /// ```
     /// let update = cf_stream::UpdateVideo::new().creator("user-2");
     /// ```
+    #[must_use]
     pub fn creator(mut self, creator: impl Into<String>) -> Self {
         self.creator = Some(creator.into());
         self
@@ -572,6 +587,7 @@ impl UpdateVideo {
     /// ```
     /// let update = cf_stream::UpdateVideo::new().require_signed_urls(true);
     /// ```
+    #[must_use]
     pub fn require_signed_urls(mut self, required: bool) -> Self {
         self.require_signed_urls = Some(required);
         self
@@ -583,6 +599,7 @@ impl UpdateVideo {
     /// ```
     /// let update = cf_stream::UpdateVideo::new().allowed_origins(["example.com"]);
     /// ```
+    #[must_use]
     pub fn allowed_origins<I>(mut self, origins: I) -> Self
     where
         I: IntoIterator,
@@ -598,6 +615,7 @@ impl UpdateVideo {
     /// ```
     /// let update = cf_stream::UpdateVideo::new().thumbnail_timestamp_pct(0.25);
     /// ```
+    #[must_use]
     pub fn thumbnail_timestamp_pct(mut self, pct: f64) -> Self {
         self.thumbnail_timestamp_pct = Some(pct);
         self
@@ -609,6 +627,7 @@ impl UpdateVideo {
     /// ```
     /// let update = cf_stream::UpdateVideo::new().max_duration_seconds(600);
     /// ```
+    #[must_use]
     pub fn max_duration_seconds(mut self, secs: u32) -> Self {
         self.max_duration_seconds = Some(secs);
         self
@@ -623,6 +642,7 @@ impl UpdateVideo {
     /// let update = cf_stream::UpdateVideo::new()
     ///     .scheduled_deletion(SystemTime::now() + Duration::from_secs(60 * 86_400));
     /// ```
+    #[must_use]
     pub fn scheduled_deletion(mut self, at: SystemTime) -> Self {
         self.scheduled_deletion = Some(Patch::Set(at));
         self
@@ -633,6 +653,7 @@ impl UpdateVideo {
     /// ```
     /// let update = cf_stream::UpdateVideo::new().clear_scheduled_deletion();
     /// ```
+    #[must_use]
     pub fn clear_scheduled_deletion(mut self) -> Self {
         self.scheduled_deletion = Some(Patch::Clear);
         self
@@ -645,6 +666,7 @@ impl UpdateVideo {
     ///
     /// let update = cf_stream::UpdateVideo::new().upload_expiry(SystemTime::now() + Duration::from_secs(3600));
     /// ```
+    #[must_use]
     pub fn upload_expiry(mut self, at: SystemTime) -> Self {
         self.upload_expiry = Some(at);
         self
@@ -1007,6 +1029,11 @@ impl<'a> ListVideosRequest<'a> {
 
     /// Fetches one page.
     ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`](crate::Error::InvalidInput) if a list option is invalid; otherwise as for any API call
+    /// (see [Errors and retries](crate#errors-and-retries)).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
     /// let page = client.videos().list().send().await?;
@@ -1075,13 +1102,6 @@ impl<'a> ListVideosRequest<'a> {
             done: bool,
         }
 
-        let state = State {
-            request: self,
-            buffer: VecDeque::new(),
-            seen: HashSet::new(),
-            done: false,
-        };
-
         impl State<'_> {
             async fn next_page(&mut self) -> Result<()> {
                 let page = self.request.send().await?;
@@ -1092,9 +1112,10 @@ impl<'a> ListVideosRequest<'a> {
                 }
 
                 let cursor = page.videos.last().map(|v| v.created.clone());
-                let previous = match self.ascending() {
-                    true => self.request.after.as_ref(),
-                    false => self.request.before.as_ref(),
+                let previous = if self.ascending() {
+                    self.request.after.as_ref()
+                } else {
+                    self.request.before.as_ref()
                 };
                 let previous = match previous {
                     Some(Bound::Raw(raw)) => Some(raw.clone()),
@@ -1163,6 +1184,13 @@ impl<'a> ListVideosRequest<'a> {
                 self.request.asc == Some(true)
             }
         }
+
+        let state = State {
+            request: self,
+            buffer: VecDeque::new(),
+            seen: HashSet::new(),
+            done: false,
+        };
 
         futures_util::stream::unfold(state, |mut state| async move {
             loop {
@@ -1281,6 +1309,7 @@ impl UploadSource {
     /// ```
     /// let source = cf_stream::UploadSource::bytes(vec![0u8; 16], "a.mp4").with_content_type("video/mp4");
     /// ```
+    #[must_use]
     pub fn with_content_type(mut self, mime: impl Into<String>) -> Self {
         self.content_type = Some(mime.into());
         self
@@ -1292,6 +1321,7 @@ impl UploadSource {
     /// ```
     /// let source = cf_stream::UploadSource::body(cf_stream::reqwest::Body::from("data"), "a.mp4").with_length(4);
     /// ```
+    #[must_use]
     pub fn with_length(mut self, len: u64) -> Self {
         self.length = Some(len);
         self
@@ -1462,6 +1492,10 @@ impl StorageUsageRequest<'_> {
     }
 
     /// Fetches the usage.
+    ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {

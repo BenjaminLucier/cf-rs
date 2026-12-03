@@ -84,6 +84,10 @@ impl<'a> Downloads<'a> {
     ///
     /// `GET /accounts/{account_id}/stream/{video_id}/downloads`
     ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
     /// let downloads = client.downloads().get(&"ea95132c15732412d22c1476fa83f27a".into()).await?;
@@ -100,6 +104,10 @@ impl<'a> Downloads<'a> {
     /// Starts generating a download rendition.
     ///
     /// `POST /accounts/{account_id}/stream/{video_id}/downloads/{download_type}`
+    ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -119,6 +127,10 @@ impl<'a> Downloads<'a> {
     /// Deletes a download rendition.
     ///
     /// `DELETE /accounts/{account_id}/stream/{video_id}/downloads/{download_type}`
+    ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {

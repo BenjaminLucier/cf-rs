@@ -22,8 +22,8 @@ fn main() -> anyhow::Result<()> {
     let signer = UrlSigner::new(std::env::var("CF_SIGNING_KEY").context("CF_SIGNING_KEY")?);
 
     let url = delivery.url(&image_id.as_str().into(), &variant.into());
-    let signed = signer.sign_for(&url, Duration::from_secs(60 * 60))?;
-    println!("{signed}");
+    let signed_url = signer.sign_for(&url, Duration::from_secs(60 * 60))?;
+    println!("{signed_url}");
 
     // Flexible variants can be signed the same way.
     let flexible = delivery.flexible_url(

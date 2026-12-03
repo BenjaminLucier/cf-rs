@@ -15,7 +15,7 @@ fn client_is_send_sync_clone() {
     assert_send_sync::<Error>();
 }
 
-#[allow(deprecated, dead_code, unused_must_use)]
+#[expect(deprecated, reason = "the deprecated endpoints are checked too")]
 fn futures_are_send(client: &Client, id: &ImageId, variant: &VariantName, key: &SigningKeyName) {
     let images = client.images();
     assert_send(&images.upload(UploadSource::bytes(vec![], "a")).send());

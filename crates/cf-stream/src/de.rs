@@ -1,6 +1,6 @@
 //! Lenient deserializers for fields whose wire type isn't reliable.
 //!
-//! API quirk: the OpenAPI schema types many integers as `number`, and the
+//! API quirk: the `OpenAPI` schema types many integers as `number`, and the
 //! API reference examples show `-1` for "unknown" sizes and durations, so
 //! integers are accepted as JSON integers, floats or numeric strings rather
 //! than failing a whole response over one field.
@@ -9,6 +9,11 @@ use serde::{Deserialize, Deserializer};
 
 /// A non-negative integer sent as a JSON integer, float or numeric string.
 /// Anything else (including `null`) is `None`.
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "a float count saturates, as `as` does"
+)]
 pub(crate) fn lenient_u64<'de, D: Deserializer<'de>>(de: D) -> Result<Option<u64>, D::Error> {
     Ok(match serde_json::Value::deserialize(de)? {
         serde_json::Value::Number(n) => n
@@ -21,6 +26,10 @@ pub(crate) fn lenient_u64<'de, D: Deserializer<'de>>(de: D) -> Result<Option<u64
 
 /// An integer that may be negative (`-1` means "unknown"), sent as a JSON
 /// integer, float or numeric string. Anything else is `None`.
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "a float count saturates, as `as` does"
+)]
 pub(crate) fn lenient_i64<'de, D: Deserializer<'de>>(de: D) -> Result<Option<i64>, D::Error> {
     Ok(match serde_json::Value::deserialize(de)? {
         serde_json::Value::Number(n) => n.as_i64().or_else(|| n.as_f64().map(|f| f as i64)),
@@ -53,6 +62,6 @@ mod tests {
         assert_eq!(parse(r#"{"u":"7","i":"-3"}"#), (Some(7), Some(-3)));
         assert_eq!(parse(r#"{"u":-1,"i":null}"#), (None, None));
         assert_eq!(parse(r#"{"u":{},"i":[]}"#), (None, None));
-        assert_eq!(parse(r#"{}"#), (None, None));
+        assert_eq!(parse(r"{}"), (None, None));
     }
 }

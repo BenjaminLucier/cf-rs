@@ -1,15 +1,15 @@
 //! Shared helpers for the wiremock tests.
-#![allow(dead_code)]
+#![allow(dead_code, reason = "each test binary uses some of these")]
 
 use cf_images::Client;
 use serde_json::{Value, json};
 use wiremock::matchers::{header, method, path};
 use wiremock::{Mock, MockBuilder, MockServer, Request, ResponseTemplate};
 
-pub const ACCOUNT: &str = "023e105f4ecef8ad9ca31a8372d0c353";
-pub const TOKEN: &str = "test-token-123";
+pub(crate) const ACCOUNT: &str = "023e105f4ecef8ad9ca31a8372d0c353";
+pub(crate) const TOKEN: &str = "test-token-123";
 
-pub async fn setup() -> (MockServer, Client) {
+pub(crate) async fn setup() -> (MockServer, Client) {
     let server = MockServer::start().await;
     let client = Client::builder(ACCOUNT, TOKEN)
         .base_url(format!("{}/client/v4", server.uri()))
@@ -19,18 +19,19 @@ pub async fn setup() -> (MockServer, Client) {
 }
 
 /// Full request path for a path relative to `/accounts/{id}/images`.
-pub fn api_path(rel: &str) -> String {
+pub(crate) fn api_path(rel: &str) -> String {
     format!("/client/v4/accounts/{ACCOUNT}/images{rel}")
 }
 
 /// A mock matching method, path and the bearer token.
-pub fn mock(http_method: &str, rel: &str) -> MockBuilder {
+pub(crate) fn mock(http_method: &str, rel: &str) -> MockBuilder {
     Mock::given(method(http_method))
         .and(path(api_path(rel)))
         .and(header("authorization", format!("Bearer {TOKEN}").as_str()))
 }
 
-pub fn success(result: Value) -> ResponseTemplate {
+#[expect(clippy::needless_pass_by_value, reason = "tests pass `json!` literals")]
+pub(crate) fn success(result: Value) -> ResponseTemplate {
     ResponseTemplate::new(200).set_body_json(json!({
         "success": true,
         "errors": [],
@@ -41,7 +42,7 @@ pub fn success(result: Value) -> ResponseTemplate {
     }))
 }
 
-pub fn failure(status: u16, code: u32, message: &str) -> ResponseTemplate {
+pub(crate) fn failure(status: u16, code: u32, message: &str) -> ResponseTemplate {
     ResponseTemplate::new(status).set_body_json(json!({
         "success": false,
         "errors": [{"code": code, "message": message}],
@@ -50,14 +51,14 @@ pub fn failure(status: u16, code: u32, message: &str) -> ResponseTemplate {
     }))
 }
 
-pub fn fixture(name: &str) -> Value {
+pub(crate) fn fixture(name: &str) -> Value {
     let path = format!("{}/tests/fixtures/{name}", env!("CARGO_MANIFEST_DIR"));
     let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
     serde_json::from_str(&text).unwrap()
 }
 
 #[derive(Debug)]
-pub struct Field {
+pub(crate) struct Field {
     pub name: String,
     pub filename: Option<String>,
     pub content_type: Option<String>,
@@ -65,13 +66,13 @@ pub struct Field {
 }
 
 impl Field {
-    pub fn text(&self) -> &str {
+    pub(crate) fn text(&self) -> &str {
         std::str::from_utf8(&self.data).unwrap()
     }
 }
 
 /// Minimal multipart/form-data parser, enough to inspect what the client sent.
-pub fn multipart_fields(req: &Request) -> Vec<Field> {
+pub(crate) fn multipart_fields(req: &Request) -> Vec<Field> {
     let content_type = req
         .headers
         .get("content-type")
@@ -125,7 +126,7 @@ pub fn multipart_fields(req: &Request) -> Vec<Field> {
     fields
 }
 
-pub fn field<'a>(fields: &'a [Field], name: &str) -> &'a Field {
+pub(crate) fn field<'a>(fields: &'a [Field], name: &str) -> &'a Field {
     fields
         .iter()
         .find(|f| f.name == name)
@@ -154,7 +155,7 @@ fn split<'a>(mut haystack: &'a [u8], delimiter: &[u8]) -> Vec<&'a [u8]> {
 }
 
 /// The single request the server received.
-pub async fn only_request(server: &MockServer) -> Request {
+pub(crate) async fn only_request(server: &MockServer) -> Request {
     let mut requests = server.received_requests().await.expect("recording enabled");
     assert_eq!(requests.len(), 1, "expected exactly one request");
     requests.remove(0)

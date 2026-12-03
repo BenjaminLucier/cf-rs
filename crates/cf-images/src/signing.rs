@@ -110,6 +110,10 @@ impl UrlSigner {
 
     /// Returns `url` signed to expire `ttl` from now.
     ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`](crate::Error::InvalidInput) if the expiry is before the Unix epoch.
+    ///
     /// ```
     /// # fn run() -> cf_images::Result<()> {
     /// let url = "https://imagedelivery.net/hash/id/public".parse().expect("valid URL");

@@ -105,6 +105,10 @@ impl<'a> Images<'a> {
     ///
     /// `GET /accounts/{account_id}/images/v1/{image_id}`
     ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {
     /// let image = client.images().get(&"my-image-id".into()).await?;
@@ -118,6 +122,11 @@ impl<'a> Images<'a> {
     /// Updates an image's metadata, creator or signed-URL requirement.
     ///
     /// `PATCH /accounts/{account_id}/images/v1/{image_id}`
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`](crate::Error::InvalidInput) if the changes can't be serialized; otherwise as for any API call
+    /// (see [Errors and retries](crate#errors-and-retries)).
     ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {
@@ -139,6 +148,10 @@ impl<'a> Images<'a> {
     ///
     /// `DELETE /accounts/{account_id}/images/v1/{image_id}`
     ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {
     /// client.images().delete(&"my-image-id".into()).await?;
@@ -159,6 +172,10 @@ impl<'a> Images<'a> {
     ///
     /// This endpoint returns raw image data rather than a JSON envelope; API
     /// errors are still reported as [`Error::Api`].
+    ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
     ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {
@@ -245,6 +262,10 @@ impl<'a> Images<'a> {
     /// Lists the metadata keys used by the account's images.
     ///
     /// `GET /accounts/{account_id}/images/v2/metadata/keys`
+    ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
     ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {
@@ -383,6 +404,7 @@ impl UploadSource {
     /// ```
     /// let source = cf_images::UploadSource::bytes(vec![0u8; 16], "cat.png").with_content_type("image/png");
     /// ```
+    #[must_use]
     pub fn with_content_type(mut self, mime: impl Into<String>) -> Self {
         match &mut self.kind {
             SourceKind::Bytes { content_type, .. } | SourceKind::Body { content_type, .. } => {
@@ -399,6 +421,7 @@ impl UploadSource {
     /// ```
     /// let source = cf_images::UploadSource::body(cf_images::reqwest::Body::from("data"), "a.png").with_length(4);
     /// ```
+    #[must_use]
     pub fn with_length(mut self, len: u64) -> Self {
         if let SourceKind::Body { length, .. } = &mut self.kind {
             *length = Some(len);
@@ -613,6 +636,7 @@ impl UpdateImage {
     /// ```
     /// let update = cf_images::UpdateImage::new().metadata(&serde_json::json!({"k": "v"}));
     /// ```
+    #[must_use]
     pub fn metadata<T: Serialize + ?Sized>(mut self, metadata: &T) -> Self {
         self.metadata = Some(Metadata::capture(metadata));
         self
@@ -624,6 +648,7 @@ impl UpdateImage {
     /// ```
     /// let update = cf_images::UpdateImage::new().require_signed_urls(true);
     /// ```
+    #[must_use]
     pub fn require_signed_urls(mut self, required: bool) -> Self {
         self.require_signed_urls = Some(required);
         self
@@ -634,6 +659,7 @@ impl UpdateImage {
     /// ```
     /// let update = cf_images::UpdateImage::new().creator("user-2");
     /// ```
+    #[must_use]
     pub fn creator(mut self, creator: impl Into<String>) -> Self {
         self.creator = Some(creator.into());
         self
@@ -928,12 +954,17 @@ impl<'a> ListImagesRequest<'a> {
             .query_opt("creator", self.creator.as_deref());
         for filter in &self.meta_filters {
             let (key, value) = filter.query_pair()?;
-            request = request.query(key, value);
+            request = request.query(key, &value);
         }
         Ok(request)
     }
 
     /// Fetches one page.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`](crate::Error::InvalidInput) if a list option is invalid; otherwise as for any API call
+    /// (see [Errors and retries](crate#errors-and-retries)).
     ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {
@@ -1071,6 +1102,10 @@ impl ListImagesV1Request<'_> {
     }
 
     /// Fetches the page.
+    ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
     ///
     /// ```no_run
     /// # #![allow(deprecated)]

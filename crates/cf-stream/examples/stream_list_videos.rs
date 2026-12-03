@@ -22,7 +22,7 @@ async fn main() -> anyhow::Result<()> {
         count += 1;
         println!(
             "{}\t{}\t{:?}\t{}",
-            video.uid.as_ref().map(|i| i.as_str()).unwrap_or("-"),
+            video.uid.as_ref().map_or("-", cf_stream::VideoId::as_str),
             video.created.as_deref().unwrap_or("-"),
             video.status.as_ref().and_then(|s| s.state),
             video

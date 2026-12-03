@@ -49,6 +49,10 @@ impl Delivery {
     /// assert!(cf_stream::Delivery::new(cf_stream::CustomerCode::new("evil.example.com/")).is_err());
     /// # Ok(()) }
     /// ```
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "taking a reference would break the public API"
+    )]
     pub fn new(code: CustomerCode) -> Result<Self> {
         let code = code.as_str();
         if code.is_empty() || !code.chars().all(|c| c.is_ascii_alphanumeric()) {
@@ -319,6 +323,7 @@ impl ThumbnailOptions {
     /// ```
     /// let o = cf_stream::ThumbnailOptions::new().time(std::time::Duration::from_secs(5));
     /// ```
+    #[must_use]
     pub fn time(mut self, at: Duration) -> Self {
         self.time = Some(at);
         self
@@ -329,6 +334,7 @@ impl ThumbnailOptions {
     /// ```
     /// let o = cf_stream::ThumbnailOptions::new().width(480);
     /// ```
+    #[must_use]
     pub fn width(mut self, px: u32) -> Self {
         self.width = Some(px);
         self
@@ -339,6 +345,7 @@ impl ThumbnailOptions {
     /// ```
     /// let o = cf_stream::ThumbnailOptions::new().height(270);
     /// ```
+    #[must_use]
     pub fn height(mut self, px: u32) -> Self {
         self.height = Some(px);
         self
@@ -350,6 +357,7 @@ impl ThumbnailOptions {
     /// ```
     /// let o = cf_stream::ThumbnailOptions::new().fit(cf_stream::ThumbnailFit::Clip);
     /// ```
+    #[must_use]
     pub fn fit(mut self, fit: ThumbnailFit) -> Self {
         self.fit = Some(fit);
         self
@@ -361,6 +369,7 @@ impl ThumbnailOptions {
     /// ```
     /// let o = cf_stream::ThumbnailOptions::new().duration(std::time::Duration::from_secs(3));
     /// ```
+    #[must_use]
     pub fn duration(mut self, length: Duration) -> Self {
         self.duration = Some(length);
         self
@@ -372,6 +381,7 @@ impl ThumbnailOptions {
     /// ```
     /// let o = cf_stream::ThumbnailOptions::new().fps(12);
     /// ```
+    #[must_use]
     pub fn fps(mut self, fps: u32) -> Self {
         self.fps = Some(fps);
         self

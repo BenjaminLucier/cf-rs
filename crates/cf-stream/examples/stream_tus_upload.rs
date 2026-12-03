@@ -34,8 +34,7 @@ async fn main() -> anyhow::Result<()> {
 
     let name = std::path::Path::new(&path)
         .file_name()
-        .map(|n| n.to_string_lossy().into_owned())
-        .unwrap_or_else(|| path.clone());
+        .map_or_else(|| path.clone(), |n| n.to_string_lossy().into_owned());
 
     let client = Client::new(account, token.clone())?;
     let upload = client
@@ -65,7 +64,7 @@ async fn main() -> anyhow::Result<()> {
     let mut retries = 0;
     while offset < length {
         let len = CHUNK.min(length - offset);
-        let mut chunk = vec![0; len as usize];
+        let mut chunk = vec![0; usize::try_from(len)?];
         file.seek(SeekFrom::Start(offset))?;
         file.read_exact(&mut chunk)?;
 

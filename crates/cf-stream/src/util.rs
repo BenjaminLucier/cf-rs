@@ -43,7 +43,7 @@ pub(crate) fn rfc3339(at: SystemTime, what: &str) -> Result<String> {
     let secs = unix_secs(at, what)?;
     let days = secs / 86_400;
     let rem = secs % 86_400;
-    let (y, m, d) = civil_from_days(days as i64);
+    let (y, m, d) = civil_from_days(days.cast_signed());
     Ok(format!(
         "{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z",
         rem / 3600,
@@ -54,6 +54,11 @@ pub(crate) fn rfc3339(at: SystemTime, what: &str) -> Result<String> {
 
 /// Days since 1970-01-01 to (year, month, day) in the proleptic Gregorian
 /// calendar. Howard Hinnant's `civil_from_days` algorithm.
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "day and month are 1..=31 and 1..=12 by construction"
+)]
 fn civil_from_days(z: i64) -> (i64, u32, u32) {
     let z = z + 719_468;
     let era = z.div_euclid(146_097);
@@ -71,6 +76,14 @@ fn civil_from_days(z: i64) -> (i64, u32, u32) {
 /// microsecond precision, e.g. `2024-01-01T00:00:02.999999Z` becomes
 /// `2024-01-01T00:00:03.000000Z`. Returns `None` for anything that isn't a
 /// `YYYY-MM-DDTHH:MM:SS[.fraction]Z` time.
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "seconds stay in range of the parsed i64 and nanoseconds below 10^9"
+)]
+#[expect(
+    clippy::many_single_char_names,
+    reason = "the fields of a date and time"
+)]
 pub(crate) fn next_microsecond(raw: &str) -> Option<String> {
     let (secs, nanos, digits) = parse_rfc3339_utc(raw)?;
     let total = i128::from(secs) * 1_000_000_000 + i128::from(nanos) + 1_000;

@@ -76,6 +76,10 @@ impl Client {
     /// Builds a client with default settings. Shorthand for
     /// `Client::builder(account_id, api_token).build()`.
     ///
+    /// # Errors
+    ///
+    /// As for [`ClientBuilder::build`].
+    ///
     /// ```
     /// # fn run() -> cf_images::Result<()> {
     /// let client = cf_images::Client::new("023e105f4ecef8ad9ca31a8372d0c353", "api-token")?;

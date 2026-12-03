@@ -116,6 +116,10 @@ impl<'a> Watermarks<'a> {
     ///
     /// `GET /accounts/{account_id}/stream/watermarks`
     ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
     /// for watermark in client.watermarks().list().await? {
@@ -136,6 +140,10 @@ impl<'a> Watermarks<'a> {
     ///
     /// `GET /accounts/{account_id}/stream/watermarks/{watermark_id}`
     ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
     /// let watermark = client.watermarks().get(&"ea95132c15732412d22c1476fa83f27a".into()).await?;
@@ -149,6 +157,10 @@ impl<'a> Watermarks<'a> {
     /// Deletes a watermark profile. Videos already watermarked keep it.
     ///
     /// `DELETE /accounts/{account_id}/stream/watermarks/{watermark_id}`
+    ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {

@@ -32,6 +32,10 @@ impl Client {
     ///
     /// `GET /accounts/{account_id}/images/v1/stats`
     ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {
     /// let stats = client.stats().await?;

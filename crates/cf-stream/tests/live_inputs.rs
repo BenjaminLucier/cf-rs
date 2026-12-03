@@ -1,3 +1,5 @@
+//! The live input endpoints, against a mock of the Cloudflare API.
+
 mod common;
 
 use cf_stream::{Error, LiveInputSettings, LiveInputStatus, RecordingMode, RecordingSettings};

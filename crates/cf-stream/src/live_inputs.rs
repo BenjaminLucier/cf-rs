@@ -264,6 +264,7 @@ impl RecordingSettings {
     ///
     /// let r = RecordingSettings::new(RecordingMode::Automatic).allowed_origins(["example.com"]);
     /// ```
+    #[must_use]
     pub fn allowed_origins<I>(mut self, origins: I) -> Self
     where
         I: IntoIterator,
@@ -280,6 +281,7 @@ impl RecordingSettings {
     ///
     /// let r = RecordingSettings::new(RecordingMode::Automatic).require_signed_urls(true);
     /// ```
+    #[must_use]
     pub fn require_signed_urls(mut self, required: bool) -> Self {
         self.require_signed_urls = Some(required);
         self
@@ -292,6 +294,7 @@ impl RecordingSettings {
     ///
     /// let r = RecordingSettings::new(RecordingMode::Automatic).hide_live_viewer_count(true);
     /// ```
+    #[must_use]
     pub fn hide_live_viewer_count(mut self, hide: bool) -> Self {
         self.hide_live_viewer_count = Some(hide);
         self
@@ -304,6 +307,7 @@ impl RecordingSettings {
     ///
     /// let r = RecordingSettings::new(RecordingMode::Automatic).timeout_seconds(30);
     /// ```
+    #[must_use]
     pub fn timeout_seconds(mut self, secs: u32) -> Self {
         self.timeout_seconds = Some(secs);
         self
@@ -392,6 +396,7 @@ impl LiveInputSettings {
     /// ```
     /// let s = cf_stream::LiveInputSettings::new().meta(&serde_json::json!({ "name": "Main stage" }));
     /// ```
+    #[must_use]
     pub fn meta<T: Serialize + ?Sized>(mut self, meta: &T) -> Self {
         self.meta = Some(Metadata::capture(meta));
         self
@@ -402,6 +407,7 @@ impl LiveInputSettings {
     /// ```
     /// let s = cf_stream::LiveInputSettings::new().default_creator("user-42");
     /// ```
+    #[must_use]
     pub fn default_creator(mut self, creator: impl Into<String>) -> Self {
         self.default_creator = Some(creator.into());
         self
@@ -412,6 +418,7 @@ impl LiveInputSettings {
     /// ```
     /// let s = cf_stream::LiveInputSettings::new().enabled(false);
     /// ```
+    #[must_use]
     pub fn enabled(mut self, enabled: bool) -> Self {
         self.enabled = Some(enabled);
         self
@@ -422,6 +429,7 @@ impl LiveInputSettings {
     /// ```
     /// let s = cf_stream::LiveInputSettings::new().prefer_low_latency(true);
     /// ```
+    #[must_use]
     pub fn prefer_low_latency(mut self, prefer: bool) -> Self {
         self.prefer_low_latency = Some(prefer);
         self
@@ -432,6 +440,7 @@ impl LiveInputSettings {
     /// ```
     /// let s = cf_stream::LiveInputSettings::new().delete_recording_after_days(30);
     /// ```
+    #[must_use]
     pub fn delete_recording_after_days(mut self, days: u32) -> Self {
         self.delete_recording_after_days = Some(Patch::Set(days));
         self
@@ -442,6 +451,7 @@ impl LiveInputSettings {
     /// ```
     /// let s = cf_stream::LiveInputSettings::new().clear_delete_recording_after_days();
     /// ```
+    #[must_use]
     pub fn clear_delete_recording_after_days(mut self) -> Self {
         self.delete_recording_after_days = Some(Patch::Clear);
         self
@@ -454,6 +464,7 @@ impl LiveInputSettings {
     ///
     /// let s = LiveInputSettings::new().recording(RecordingSettings::new(RecordingMode::Off));
     /// ```
+    #[must_use]
     pub fn recording(mut self, recording: RecordingSettings) -> Self {
         self.recording = Some(recording);
         self
@@ -508,6 +519,10 @@ impl<'a> LiveInputs<'a> {
     ///
     /// `GET /accounts/{account_id}/stream/live_inputs?include_counts=true`
     ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
     /// let list = client.live_inputs().list().await?;
@@ -517,13 +532,17 @@ impl<'a> LiveInputs<'a> {
     pub async fn list(&self) -> Result<LiveInputList> {
         // `include_counts` is always sent: the counts are cheap, and a flag
         // parameter for them would only add API surface.
-        let request = ApiRequest::get(["live_inputs"]).query("include_counts", true);
+        let request = ApiRequest::get(["live_inputs"]).query("include_counts", &true);
         self.client.inner.json(request).await
     }
 
     /// Fetches a live input, including its connection details.
     ///
     /// `GET /accounts/{account_id}/stream/live_inputs/{live_input_id}`
+    ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -568,6 +587,11 @@ impl<'a> LiveInputs<'a> {
     ///
     /// `PUT /accounts/{account_id}/stream/live_inputs/{live_input_id}`
     ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`](crate::Error::InvalidInput) if the settings can't be serialized; otherwise as for any API call
+    /// (see [Errors and retries](crate#errors-and-retries)).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
     /// use cf_stream::LiveInputSettings;
@@ -588,6 +612,10 @@ impl<'a> LiveInputs<'a> {
     ///
     /// `DELETE /accounts/{account_id}/stream/live_inputs/{live_input_id}`
     ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
     /// client.live_inputs().delete(&"66be4bf738797e01e1fca35a7bdecdcd".into()).await?;
@@ -602,6 +630,10 @@ impl<'a> LiveInputs<'a> {
     /// return the updated input; use [`get`](Self::get) if you need it.
     ///
     /// `POST /accounts/{account_id}/stream/live_inputs/{live_input_id}/enable`
+    ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -622,6 +654,10 @@ impl<'a> LiveInputs<'a> {
     ///
     /// `POST /accounts/{account_id}/stream/live_inputs/{live_input_id}/disable`
     ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
     /// client.live_inputs().disable(&"66be4bf738797e01e1fca35a7bdecdcd".into()).await?;
@@ -638,6 +674,10 @@ impl<'a> LiveInputs<'a> {
     /// connection details.
     ///
     /// `POST /accounts/{account_id}/stream/live_inputs/{live_input_id}/rotate_keys`
+    ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -768,6 +808,10 @@ impl<'a> LiveOutputs<'a> {
     ///
     /// `GET /accounts/{account_id}/stream/live_inputs/{live_input_id}/outputs`
     ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
     /// let outputs = client.live_outputs().list(&"66be4bf738797e01e1fca35a7bdecdcd".into()).await?;
@@ -786,6 +830,11 @@ impl<'a> LiveOutputs<'a> {
     /// created, and rejects unreachable URLs with error code 10010.
     ///
     /// `POST /accounts/{account_id}/stream/live_inputs/{live_input_id}/outputs`
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`](crate::Error::InvalidInput) if `url` is empty; otherwise as for any API call
+    /// (see [Errors and retries](crate#errors-and-retries)).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -817,6 +866,10 @@ impl<'a> LiveOutputs<'a> {
     ///
     /// `PUT /accounts/{account_id}/stream/live_inputs/{live_input_id}/outputs/{output_id}`
     ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
     /// let output = client
@@ -842,6 +895,10 @@ impl<'a> LiveOutputs<'a> {
     /// Deletes an output.
     ///
     /// `DELETE /accounts/{account_id}/stream/live_inputs/{live_input_id}/outputs/{output_id}`
+    ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -870,7 +927,7 @@ mod tests {
             serde_json::from_str::<LiveInput>(json).unwrap().status
         };
         assert_eq!(parse(r#"{"status": null}"#), None);
-        assert_eq!(parse(r#"{}"#), None);
+        assert_eq!(parse(r"{}"), None);
         assert_eq!(
             parse(r#"{"status": "connected"}"#),
             Some(LiveInputStatus::Connected)

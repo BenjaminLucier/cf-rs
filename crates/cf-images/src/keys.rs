@@ -4,7 +4,7 @@
 use std::fmt;
 
 use reqwest::Method;
-use secrecy::{ExposeSecret, SecretString};
+use secrecy::SecretString;
 use serde::Deserialize;
 
 use crate::client::Client;
@@ -40,7 +40,9 @@ impl SigningKey {
     /// # Ok(()) }
     /// ```
     pub fn value(&self) -> Option<&str> {
-        self.value.as_ref().map(|v| v.expose_secret())
+        self.value
+            .as_ref()
+            .map(secrecy::ExposeSecret::expose_secret)
     }
 }
 
@@ -68,6 +70,10 @@ impl<'a> SigningKeys<'a> {
     ///
     /// `GET /accounts/{account_id}/images/v1/keys`
     ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {
     /// for key in client.signing_keys().list().await? {
@@ -89,6 +95,10 @@ impl<'a> SigningKeys<'a> {
     ///
     /// `PUT /accounts/{account_id}/images/v1/keys/{signing_key_name}`
     ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {
     /// let keys = client.signing_keys().create(&"backend".into()).await?;
@@ -103,6 +113,10 @@ impl<'a> SigningKeys<'a> {
     /// Deletes a signing key. Returns the remaining keys.
     ///
     /// `DELETE /accounts/{account_id}/images/v1/keys/{signing_key_name}`
+    ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
     ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {

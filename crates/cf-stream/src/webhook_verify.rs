@@ -87,6 +87,7 @@ impl WebhookVerifier {
     /// let verifier = cf_stream::WebhookVerifier::new("secret")
     ///     .tolerance(std::time::Duration::from_secs(60));
     /// ```
+    #[must_use]
     pub fn tolerance(mut self, tolerance: Duration) -> Self {
         self.tolerance = tolerance;
         self
@@ -111,6 +112,11 @@ impl WebhookVerifier {
     }
 
     /// Like [`verify`](Self::verify), with an explicit current time.
+    ///
+    /// # Errors
+    ///
+    /// A [`WebhookError`] if the header is malformed, too old at `now`, or the signature
+    /// doesn't match.
     ///
     /// ```
     /// use std::time::{Duration, UNIX_EPOCH};
