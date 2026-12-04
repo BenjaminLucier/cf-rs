@@ -1,3 +1,5 @@
+//! The variant endpoints, against a mock of the Cloudflare API.
+
 mod common;
 
 use cf_images::{Fit, MetadataBehavior, NewVariant, UpdateVariant, VariantOptions};

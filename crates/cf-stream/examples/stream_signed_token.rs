@@ -1,7 +1,7 @@
 //! Sign a playback token offline and build signed URLs with it.
 //!
-//! Create a signing key once (for example with
-//! `client.signing_keys().create()`) and store its ID and PEM.
+//! Create a signing key once (for example with `client.signing_keys().create()`) and store its ID
+//! and PEM.
 //!
 //! ```sh
 //! STREAM_KEY_ID=... STREAM_KEY_PEM=... CUSTOMER_CODE=... \

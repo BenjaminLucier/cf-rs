@@ -1,5 +1,5 @@
-//! Variant endpoints. A variant is a named set of resizing options, such as
-//! `thumbnail` or `hero`, applied when an image is delivered.
+//! Variant endpoints. A variant is a named set of resizing options, such as `thumbnail` or `hero`,
+//! applied when an image is delivered.
 
 use std::collections::BTreeMap;
 
@@ -77,8 +77,8 @@ pub struct VariantOptions {
 }
 
 impl VariantOptions {
-    /// Options with the given fit and box; metadata defaults to
-    /// [`MetadataBehavior::None`] (strip everything).
+    /// Options with the given fit and box; metadata defaults to [`MetadataBehavior::None`] (strip
+    /// everything).
     ///
     /// ```
     /// let options = cf_images::VariantOptions::new(cf_images::Fit::ScaleDown, 1366, 768);
@@ -99,6 +99,7 @@ impl VariantOptions {
     ///
     /// let options = VariantOptions::new(Fit::Crop, 100, 100).metadata(MetadataBehavior::Copyright);
     /// ```
+    #[must_use]
     pub fn metadata(mut self, metadata: MetadataBehavior) -> Self {
         self.metadata = metadata;
         self
@@ -113,8 +114,8 @@ pub struct Variant {
     pub id: VariantName,
     /// Resizing options.
     pub options: VariantOptions,
-    /// If `true`, this variant serves images without a signature even when
-    /// the image requires signed URLs.
+    /// If `true`, this variant serves images without a signature even when the image requires
+    /// signed URLs.
     #[serde(rename = "neverRequireSignedURLs")]
     pub never_require_signed_urls: Option<bool>,
 }
@@ -163,14 +164,15 @@ impl NewVariant {
     /// let v = NewVariant::new("og", VariantOptions::new(Fit::Cover, 1200, 630))
     ///     .never_require_signed_urls(true);
     /// ```
+    #[must_use]
     pub fn never_require_signed_urls(mut self, value: bool) -> Self {
         self.never_require_signed_urls = Some(value);
         self
     }
 }
 
-/// Changes to a variant, for [`Variants::update`]. The API requires the full
-/// set of options on every update.
+/// Changes to a variant, for [`Variants::update`]. The API requires the full set of options on
+/// every update.
 ///
 /// ```
 /// use cf_images::{Fit, UpdateVariant, VariantOptions};
@@ -211,6 +213,7 @@ impl UpdateVariant {
     /// let update = UpdateVariant::new(VariantOptions::new(Fit::Pad, 500, 500))
     ///     .never_require_signed_urls(false);
     /// ```
+    #[must_use]
     pub fn never_require_signed_urls(mut self, value: bool) -> Self {
         self.never_require_signed_urls = Some(value);
         self
@@ -241,6 +244,10 @@ impl<'a> Variants<'a> {
     ///
     /// `GET /accounts/{account_id}/images/v1/variants`
     ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {
     /// for (name, variant) in client.variants().list().await? {
@@ -261,6 +268,10 @@ impl<'a> Variants<'a> {
     ///
     /// `GET /accounts/{account_id}/images/v1/variants/{variant_id}`
     ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {
     /// let variant = client.variants().get(&"public".into()).await?;
@@ -275,6 +286,12 @@ impl<'a> Variants<'a> {
     /// Creates a variant.
     ///
     /// `POST /accounts/{account_id}/images/v1/variants`
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`](crate::Error::InvalidInput) if the variant name is empty or the
+    /// variant can't be serialized; otherwise as for any API call (see [Errors and
+    /// retries](crate#errors-and-retries)).
     ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {
@@ -295,6 +312,11 @@ impl<'a> Variants<'a> {
     ///
     /// `PATCH /accounts/{account_id}/images/v1/variants/{variant_id}`
     ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`](crate::Error::InvalidInput) if the changes can't be serialized;
+    /// otherwise as for any API call (see [Errors and retries](crate#errors-and-retries)).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {
     /// use cf_images::{Fit, UpdateVariant, VariantOptions};
@@ -313,6 +335,10 @@ impl<'a> Variants<'a> {
     /// Deletes a variant.
     ///
     /// `DELETE /accounts/{account_id}/images/v1/variants/{variant_id}`
+    ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
     ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {

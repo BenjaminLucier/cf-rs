@@ -1,3 +1,5 @@
+//! The usage stats endpoints, against a mock of the Cloudflare API.
+
 mod common;
 
 use common::*;
@@ -8,7 +10,7 @@ async fn stats() {
     let (server, client) = setup().await;
     mock("GET", "/v1/stats")
         .respond_with(success(
-            json!({"count": {"allowed": 100000, "current": 1000}}),
+            json!({"count": {"allowed": 100_000, "current": 1000}}),
         ))
         .expect(1)
         .mount(&server)

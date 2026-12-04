@@ -1,3 +1,5 @@
+//! The audio track endpoints, against a mock of the Cloudflare API.
+
 mod common;
 
 use cf_stream::{AudioTrackStatus, UpdateAudioTrack};

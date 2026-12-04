@@ -1,7 +1,7 @@
 //! Signed delivery URLs for private images (feature `signing`).
 //!
-//! Implements the algorithm from Cloudflare's
-//! [serve private images](https://developers.cloudflare.com/images/manage-images/serve-images/serve-private-images/)
+//! Implements the algorithm from Cloudflare's [serve private
+//! images](https://developers.cloudflare.com/images/manage-images/serve-images/serve-private-images/)
 //! guide:
 //!
 //! 1. set the `exp` query parameter to the expiry as Unix seconds;
@@ -20,8 +20,7 @@ use sha2::Sha256;
 
 use crate::error::{Error, Result};
 
-/// Signs delivery URLs with an Images signing key. Its `Debug` output never
-/// contains the key.
+/// Signs delivery URLs with an Images signing key. Its `Debug` output never contains the key.
 ///
 /// ```
 /// use std::time::{Duration, UNIX_EPOCH};
@@ -52,9 +51,9 @@ impl fmt::Debug for UrlSigner {
 
 impl UrlSigner {
     /// A signer using a signing key value, as returned by
-    /// [`SigningKeys::list`](crate::SigningKeys::list) or shown under
-    /// **Images > Keys** in the dashboard. The value is used as-is (its UTF-8
-    /// bytes are the HMAC key); it isn't base64- or hex-decoded.
+    /// [`SigningKeys::list`](crate::SigningKeys::list) or shown under **Images > Keys** in the
+    /// dashboard. The value is used as-is (its UTF-8 bytes are the HMAC key); it isn't base64- or
+    /// hex-decoded.
     ///
     /// ```
     /// let signer = cf_images::UrlSigner::new("signing-key-value");
@@ -63,11 +62,10 @@ impl UrlSigner {
         Self { key: key.into() }
     }
 
-    /// Returns `url` signed to expire at `expires_at` (rounded down to the
-    /// second).
+    /// Returns `url` signed to expire at `expires_at` (rounded down to the second).
     ///
-    /// Existing `exp` and `sig` parameters are replaced; other query
-    /// parameters are kept and covered by the signature.
+    /// Existing `exp` and `sig` parameters are replaced; other query parameters are kept and
+    /// covered by the signature.
     ///
     /// # Errors
     ///
@@ -110,6 +108,10 @@ impl UrlSigner {
 
     /// Returns `url` signed to expire `ttl` from now.
     ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`](crate::Error::InvalidInput) if the expiry is before the Unix epoch.
+    ///
     /// ```
     /// # fn run() -> cf_images::Result<()> {
     /// let url = "https://imagedelivery.net/hash/id/public".parse().expect("valid URL");
@@ -140,8 +142,7 @@ mod tests {
 
     // Test vectors.
     //
-    // Each expected signature was computed independently of this crate in
-    // two ways, which agreed:
+    // Each expected signature was computed independently of this crate in two ways, which agreed:
     //
     // 1. With OpenSSL, over the exact string to sign, e.g.
     //      printf '%s' '/ZWd9g1K7eljCn_KDTu_MWA/083eb7b2-5392-4565-b69e-aff66acddd00/public?exp=1700000000' \

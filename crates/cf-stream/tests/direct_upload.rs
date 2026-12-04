@@ -1,3 +1,5 @@
+//! The direct creator upload endpoints, against a mock of the Cloudflare API.
+
 mod common;
 
 use std::time::{Duration, UNIX_EPOCH};
@@ -114,7 +116,7 @@ async fn tus_creation_headers_and_response() {
         .unwrap();
     let encoded_name = BASE64.encode("talk.mp4");
     assert_eq!(metadata, format!("name {encoded_name},requiresignedurls"));
-    assert!(req.body.is_empty());
+    assert_eq!(req.body, [] as [u8; 0]);
 }
 
 #[tokio::test]

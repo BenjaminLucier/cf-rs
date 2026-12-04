@@ -46,9 +46,9 @@ jobs:
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
-      # All crates build examples into the same target/<profile>/examples/
-      # directory, so an example name used by two crates makes one overwrite
-      # the other. Cargo only warns about that; fail instead.
+      # All crates build examples into the same target/<profile>/examples/ directory, so an example
+      # name used by two crates makes one overwrite the other. Cargo only warns about that; fail
+      # instead.
       - name: unique example names
         shell: bash
         run: |
@@ -77,7 +77,11 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - run: cargo test --workspace --all-features --locked
+      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+        with:
+          tool: cargo-nextest
+      - run: cargo nextest run --workspace --all-features --locked
+      - run: cargo test --doc --workspace --all-features --locked
 
   features:
     name: feature powerset
@@ -98,15 +102,18 @@ jobs:
       - run: cargo hack check --workspace --feature-powerset --locked
 
   msrv:
-    name: MSRV (1.87)
+    name: MSRV
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Read rust-version from Cargo.toml
+        id: msrv
+        run: echo "version=$(sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml)" >> "$GITHUB_OUTPUT"
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
         with:
-          toolchain: "1.87"
+          toolchain: ${{ steps.msrv.outputs.version }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
@@ -129,8 +136,8 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo doc --workspace --all-features --no-deps --locked
 
-  # Advisories are checked on a schedule (see audit.yml) so a new RustSec entry
-  # doesn't fail unrelated PRs.
+  # Advisories are checked on a schedule (see audit.yml) so a new RustSec entry doesn't fail
+  # unrelated PRs.
   deny:
     name: cargo-deny
     runs-on: ubuntu-latest
@@ -155,8 +162,8 @@ jobs:
       - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
         with:
           tool: cargo-semver-checks
-      # Compare each crate against its latest crates.io release. Crates that
-      # haven't been published yet have no baseline and are skipped.
+      # Compare each crate against its latest crates.io release. Crates that haven't been published
+      # yet have no baseline and are skipped.
       - name: cargo semver-checks
         shell: bash
         run: |
@@ -200,8 +207,8 @@ jobs:
           persist-credentials: false
       - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
 
-  # The only check the branch ruleset requires, so jobs can be added or
-  # renamed without changing repository settings.
+  # The only check the branch ruleset requires, so jobs can be added or renamed without changing
+  # repository settings.
   ci:
     name: CI
     if: always()

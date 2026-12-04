@@ -1,5 +1,5 @@
-//! Direct creator uploads: one-time URLs that let an end user upload an image
-//! straight to Cloudflare without seeing your API token.
+//! Direct creator uploads: one-time URLs that let an end user upload an image straight to
+//! Cloudflare without seeing your API token.
 
 use std::fmt;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -23,9 +23,8 @@ pub struct DirectUploads<'a> {
 
 /// A one-time upload URL.
 ///
-/// The end user uploads with a single `multipart/form-data` `POST` to
-/// `upload_url`, with the image in a part named `file`. No authentication is
-/// needed for that request.
+/// The end user uploads with a single `multipart/form-data` `POST` to `upload_url`, with the image
+/// in a part named `file`. No authentication is needed for that request.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct DirectUpload {
@@ -41,8 +40,8 @@ impl<'a> DirectUploads<'a> {
         Self { client }
     }
 
-    /// Starts creating a one-time upload URL. Configure it with the returned
-    /// builder and call [`send`](DirectUploadRequest::send).
+    /// Starts creating a one-time upload URL. Configure it with the returned builder and call
+    /// [`send`](DirectUploadRequest::send).
     ///
     /// `POST /accounts/{account_id}/images/v2/direct_upload` (multipart/form-data)
     ///
@@ -97,8 +96,8 @@ impl fmt::Debug for DirectUploadRequest<'_> {
 }
 
 impl DirectUploadRequest<'_> {
-    /// Sets a custom ID for the future image (at most 1024 characters, may
-    /// contain `/`, can't be a UUID, can't be combined with signed URLs).
+    /// Sets a custom ID for the future image (at most 1024 characters, may contain `/`, can't be a
+    /// UUID, can't be combined with signed URLs).
     ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {
@@ -110,8 +109,8 @@ impl DirectUploadRequest<'_> {
         self
     }
 
-    /// Sets when the upload URL stops working. Cloudflare accepts between 2
-    /// minutes and 6 hours from now; the default is 30 minutes.
+    /// Sets when the upload URL stops working. Cloudflare accepts between 2 minutes and 6 hours
+    /// from now; the default is 30 minutes.
     ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {
@@ -182,8 +181,8 @@ impl DirectUploadRequest<'_> {
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] if the ID is empty, the metadata can't be
-    /// serialized or the expiry is before 1970; otherwise as for any API call.
+    /// [`Error::InvalidInput`] if the ID is empty, the metadata can't be serialized or the expiry
+    /// is before 1970; otherwise as for any API call.
     ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {
@@ -213,8 +212,7 @@ impl DirectUploadRequest<'_> {
     }
 }
 
-/// Formats a time as RFC 3339 in UTC with whole seconds, e.g.
-/// `2021-09-14T16:00:00Z`.
+/// Formats a time as RFC 3339 in UTC with whole seconds, e.g. `2021-09-14T16:00:00Z`.
 fn rfc3339(at: SystemTime) -> Result<String> {
     let secs = at
         .duration_since(UNIX_EPOCH)
@@ -222,7 +220,7 @@ fn rfc3339(at: SystemTime) -> Result<String> {
         .as_secs();
     let days = secs / 86_400;
     let rem = secs % 86_400;
-    let (y, m, d) = civil_from_days(days as i64);
+    let (y, m, d) = civil_from_days(days.cast_signed());
     Ok(format!(
         "{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z",
         rem / 3600,
@@ -231,8 +229,13 @@ fn rfc3339(at: SystemTime) -> Result<String> {
     ))
 }
 
-/// Days since 1970-01-01 to (year, month, day) in the proleptic Gregorian
-/// calendar. Howard Hinnant's `civil_from_days` algorithm.
+/// Days since 1970-01-01 to (year, month, day) in the proleptic Gregorian calendar. Howard
+/// Hinnant's `civil_from_days` algorithm.
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "day and month are 1..=31 and 1..=12 by construction"
+)]
 fn civil_from_days(z: i64) -> (i64, u32, u32) {
     let z = z + 719_468;
     let era = z.div_euclid(146_097);

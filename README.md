@@ -36,7 +36,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution process and [SECURIT
 ```sh
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --all-features -- -D warnings
-cargo test --workspace --all-features
+cargo nextest run --workspace --all-features
+cargo test --doc --workspace --all-features
 cargo hack check --workspace --feature-powerset
 cargo deny check
 ```

@@ -1,5 +1,5 @@
-//! Live inputs (RTMPS, SRT and WebRTC ingest endpoints) and their outputs
-//! (restreaming destinations).
+//! Live inputs (RTMPS, SRT and WebRTC ingest endpoints) and their outputs (restreaming
+//! destinations).
 
 use std::fmt;
 
@@ -35,9 +35,9 @@ pub struct LiveOutputs<'a> {
 
 /// A live input: the endpoint a broadcaster streams to.
 ///
-/// Stream keys, SRT stream IDs and passphrases, and the WebRTC publish URL
-/// are secrets: they let anyone broadcast to the input. They're held as
-/// [`SecretString`] and never appear in `Debug` output.
+/// Stream keys, SRT stream IDs and passphrases, and the WebRTC publish URL are secrets: they let
+/// anyone broadcast to the input. They're held as [`SecretString`] and never appear in `Debug`
+/// output.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
@@ -84,8 +84,7 @@ pub struct LiveInput {
     pub web_rtc_playback: Option<WebRtcEndpoint>,
 }
 
-/// A live input as listed by [`LiveInputs::list`]: the connection details
-/// are omitted.
+/// A live input as listed by [`LiveInputs::list`]: the connection details are omitted.
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
@@ -147,12 +146,12 @@ pub enum LiveInputStatus {
     Unknown,
 }
 
-/// The status as a known string, `None` for `null`, and `Unknown` for any
-/// other shape, so an unexpected status never fails the whole response.
+/// The status as a known string, `None` for `null`, and `Unknown` for any other shape, so an
+/// unexpected status never fails the whole response.
 ///
-/// Not verified live: the schema says a string enum or `null`, and only
-/// `null` (no broadcast yet) has been observed. The value during a real
-/// broadcast is untested, so other shapes are tolerated rather than trusted.
+/// Not verified live: the schema says a string enum or `null`, and only `null` (no broadcast yet)
+/// has been observed. The value during a real broadcast is untested, so other shapes are tolerated
+/// rather than trusted.
 fn lenient_status<'de, D: Deserializer<'de>>(de: D) -> Result<Option<LiveInputStatus>, D::Error> {
     Ok(match Value::deserialize(de)? {
         Value::Null => None,
@@ -191,8 +190,8 @@ pub struct SrtEndpoint {
 #[derive(Clone, Debug, Deserialize)]
 #[non_exhaustive]
 pub struct WebRtcEndpoint {
-    /// The WHIP (ingest) or WHEP (playback) URL. Treated as secret because
-    /// the ingest URL embeds the stream key.
+    /// The WHIP (ingest) or WHEP (playback) URL. Treated as secret because the ingest URL embeds
+    /// the stream key.
     pub url: Option<SecretString>,
 }
 
@@ -235,8 +234,8 @@ pub struct RecordingSettings {
     /// Whether the player hides the live viewer count.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hide_live_viewer_count: Option<bool>,
-    /// How long to wait for a broadcaster to reconnect before ending the
-    /// recording, in seconds (`0` uses the platform default).
+    /// How long to wait for a broadcaster to reconnect before ending the recording, in seconds (`0`
+    /// uses the platform default).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub timeout_seconds: Option<u32>,
 }
@@ -264,6 +263,7 @@ impl RecordingSettings {
     ///
     /// let r = RecordingSettings::new(RecordingMode::Automatic).allowed_origins(["example.com"]);
     /// ```
+    #[must_use]
     pub fn allowed_origins<I>(mut self, origins: I) -> Self
     where
         I: IntoIterator,
@@ -280,6 +280,7 @@ impl RecordingSettings {
     ///
     /// let r = RecordingSettings::new(RecordingMode::Automatic).require_signed_urls(true);
     /// ```
+    #[must_use]
     pub fn require_signed_urls(mut self, required: bool) -> Self {
         self.require_signed_urls = Some(required);
         self
@@ -292,6 +293,7 @@ impl RecordingSettings {
     ///
     /// let r = RecordingSettings::new(RecordingMode::Automatic).hide_live_viewer_count(true);
     /// ```
+    #[must_use]
     pub fn hide_live_viewer_count(mut self, hide: bool) -> Self {
         self.hide_live_viewer_count = Some(hide);
         self
@@ -304,14 +306,14 @@ impl RecordingSettings {
     ///
     /// let r = RecordingSettings::new(RecordingMode::Automatic).timeout_seconds(30);
     /// ```
+    #[must_use]
     pub fn timeout_seconds(mut self, secs: u32) -> Self {
         self.timeout_seconds = Some(secs);
         self
     }
 }
 
-/// A restreaming destination of a live input. Its `Debug` output never
-/// contains the stream key.
+/// A restreaming destination of a live input. Its `Debug` output never contains the stream key.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
@@ -326,8 +328,7 @@ pub struct Output {
     pub enabled: Option<bool>,
 }
 
-/// Whether a live input is broadcasting right now, from
-/// [`LiveInputs::lifecycle`].
+/// Whether a live input is broadcasting right now, from [`LiveInputs::lifecycle`].
 ///
 /// ```
 /// let status: cf_stream::Lifecycle = serde_json::from_str(
@@ -341,22 +342,22 @@ pub struct Output {
 pub struct Lifecycle {
     /// `true` if the ID is a live input, `false` if it is a video.
     pub is_input: Option<bool>,
-    /// The video recording the current (or, for a video ID, that) broadcast.
-    /// `None` for a live input that isn't broadcasting.
+    /// The video recording the current (or, for a video ID, that) broadcast. `None` for a live
+    /// input that isn't broadcasting.
     #[serde(rename = "videoUID")]
     pub video_uid: Option<VideoId>,
     /// `true` while a broadcast is in progress.
     pub live: Option<bool>,
-    /// The connection status, e.g. `disconnected`. Not part of Cloudflare's
-    /// documented response, so its values may change.
+    /// The connection status, e.g. `disconnected`. Not part of Cloudflare's documented response, so
+    /// its values may change.
     pub status: Option<String>,
 }
 
 // ---------------------------------------------------------------------------
 // Settings
 
-/// Settings for [`LiveInputs::create`] and [`LiveInputs::update`]. Unset
-/// fields keep their current (or default) values.
+/// Settings for [`LiveInputs::create`] and [`LiveInputs::update`]. Unset fields keep their current
+/// (or default) values.
 ///
 /// ```
 /// use cf_stream::{LiveInputSettings, RecordingMode, RecordingSettings};
@@ -392,6 +393,7 @@ impl LiveInputSettings {
     /// ```
     /// let s = cf_stream::LiveInputSettings::new().meta(&serde_json::json!({ "name": "Main stage" }));
     /// ```
+    #[must_use]
     pub fn meta<T: Serialize + ?Sized>(mut self, meta: &T) -> Self {
         self.meta = Some(Metadata::capture(meta));
         self
@@ -402,6 +404,7 @@ impl LiveInputSettings {
     /// ```
     /// let s = cf_stream::LiveInputSettings::new().default_creator("user-42");
     /// ```
+    #[must_use]
     pub fn default_creator(mut self, creator: impl Into<String>) -> Self {
         self.default_creator = Some(creator.into());
         self
@@ -412,6 +415,7 @@ impl LiveInputSettings {
     /// ```
     /// let s = cf_stream::LiveInputSettings::new().enabled(false);
     /// ```
+    #[must_use]
     pub fn enabled(mut self, enabled: bool) -> Self {
         self.enabled = Some(enabled);
         self
@@ -422,6 +426,7 @@ impl LiveInputSettings {
     /// ```
     /// let s = cf_stream::LiveInputSettings::new().prefer_low_latency(true);
     /// ```
+    #[must_use]
     pub fn prefer_low_latency(mut self, prefer: bool) -> Self {
         self.prefer_low_latency = Some(prefer);
         self
@@ -432,6 +437,7 @@ impl LiveInputSettings {
     /// ```
     /// let s = cf_stream::LiveInputSettings::new().delete_recording_after_days(30);
     /// ```
+    #[must_use]
     pub fn delete_recording_after_days(mut self, days: u32) -> Self {
         self.delete_recording_after_days = Some(Patch::Set(days));
         self
@@ -442,6 +448,7 @@ impl LiveInputSettings {
     /// ```
     /// let s = cf_stream::LiveInputSettings::new().clear_delete_recording_after_days();
     /// ```
+    #[must_use]
     pub fn clear_delete_recording_after_days(mut self) -> Self {
         self.delete_recording_after_days = Some(Patch::Clear);
         self
@@ -454,6 +461,7 @@ impl LiveInputSettings {
     ///
     /// let s = LiveInputSettings::new().recording(RecordingSettings::new(RecordingMode::Off));
     /// ```
+    #[must_use]
     pub fn recording(mut self, recording: RecordingSettings) -> Self {
         self.recording = Some(recording);
         self
@@ -508,6 +516,10 @@ impl<'a> LiveInputs<'a> {
     ///
     /// `GET /accounts/{account_id}/stream/live_inputs?include_counts=true`
     ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
     /// let list = client.live_inputs().list().await?;
@@ -515,15 +527,19 @@ impl<'a> LiveInputs<'a> {
     /// # Ok(()) }
     /// ```
     pub async fn list(&self) -> Result<LiveInputList> {
-        // `include_counts` is always sent: the counts are cheap, and a flag
-        // parameter for them would only add API surface.
-        let request = ApiRequest::get(["live_inputs"]).query("include_counts", true);
+        // `include_counts` is always sent: the counts are cheap, and a flag parameter for them
+        // would only add API surface.
+        let request = ApiRequest::get(["live_inputs"]).query("include_counts", &true);
         self.client.inner.json(request).await
     }
 
     /// Fetches a live input, including its connection details.
     ///
     /// `GET /accounts/{account_id}/stream/live_inputs/{live_input_id}`
+    ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -536,8 +552,8 @@ impl<'a> LiveInputs<'a> {
         self.client.inner.json(request).await
     }
 
-    /// Starts creating a live input. Call
-    /// [`send`](CreateLiveInputRequest::send) on the returned request.
+    /// Starts creating a live input. Call [`send`](CreateLiveInputRequest::send) on the returned
+    /// request.
     ///
     /// `POST /accounts/{account_id}/stream/live_inputs`
     ///
@@ -568,6 +584,11 @@ impl<'a> LiveInputs<'a> {
     ///
     /// `PUT /accounts/{account_id}/stream/live_inputs/{live_input_id}`
     ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`](crate::Error::InvalidInput) if the settings can't be serialized;
+    /// otherwise as for any API call (see [Errors and retries](crate#errors-and-retries)).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
     /// use cf_stream::LiveInputSettings;
@@ -588,6 +609,10 @@ impl<'a> LiveInputs<'a> {
     ///
     /// `DELETE /accounts/{account_id}/stream/live_inputs/{live_input_id}`
     ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
     /// client.live_inputs().delete(&"66be4bf738797e01e1fca35a7bdecdcd".into()).await?;
@@ -598,10 +623,14 @@ impl<'a> LiveInputs<'a> {
         self.client.inner.empty(request).await
     }
 
-    /// Enables a live input so it accepts broadcasts. Cloudflare doesn't
-    /// return the updated input; use [`get`](Self::get) if you need it.
+    /// Enables a live input so it accepts broadcasts. Cloudflare doesn't return the updated input;
+    /// use [`get`](Self::get) if you need it.
     ///
     /// `POST /accounts/{account_id}/stream/live_inputs/{live_input_id}/enable`
+    ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -609,18 +638,20 @@ impl<'a> LiveInputs<'a> {
     /// # Ok(()) }
     /// ```
     pub async fn enable(&self, id: &LiveInputId) -> Result<()> {
-        // API quirk (observed 2026-10-21): the API reference says this
-        // returns the live input, but it returns `"result": "ok"`. Call
-        // `get` for the updated input.
+        // API quirk (observed 2026-10-21): the API reference says this returns the live input, but
+        // it returns `"result": "ok"`. Call `get` for the updated input.
         let request = ApiRequest::new(Method::POST, ["live_inputs", id.as_str(), "enable"]);
         self.client.inner.empty(request).await
     }
 
-    /// Disables a live input; broadcasts to it are rejected. Cloudflare
-    /// doesn't return the updated input; use [`get`](Self::get) if you need
-    /// it.
+    /// Disables a live input; broadcasts to it are rejected. Cloudflare doesn't return the updated
+    /// input; use [`get`](Self::get) if you need it.
     ///
     /// `POST /accounts/{account_id}/stream/live_inputs/{live_input_id}/disable`
+    ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -633,11 +664,14 @@ impl<'a> LiveInputs<'a> {
         self.client.inner.empty(request).await
     }
 
-    /// Replaces a live input's stream keys and passphrases. The old ones
-    /// stop working. The returned input only has its ID and the new
-    /// connection details.
+    /// Replaces a live input's stream keys and passphrases. The old ones stop working. The returned
+    /// input only has its ID and the new connection details.
     ///
     /// `POST /accounts/{account_id}/stream/live_inputs/{live_input_id}/rotate_keys`
+    ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -649,23 +683,20 @@ impl<'a> LiveInputs<'a> {
         self.client.inner.json(request).await
     }
 
-    /// Checks whether a live input is broadcasting right now, and which
-    /// video holds the broadcast. `id` is a live input ID, a video ID, or a
-    /// signed token for either.
+    /// Checks whether a live input is broadcasting right now, and which video holds the broadcast.
+    /// `id` is a live input ID, a video ID, or a signed token for either.
     ///
     /// `GET https://customer-{code}.cloudflarestream.com/{id}/lifecycle`
     ///
-    /// This calls the delivery domain, not the API, and sends **no** API
-    /// token. Browsers can call the same URL
-    /// ([`Delivery::lifecycle`]) directly. For a video that requires signed
-    /// URLs, pass a signed token instead of its ID.
+    /// This calls the delivery domain, not the API, and sends **no** API token. Browsers can call
+    /// the same URL ([`Delivery::lifecycle`]) directly. For a video that requires signed URLs, pass
+    /// a signed token instead of its ID.
     ///
     /// # Errors
     ///
-    /// An error for which [`is_not_found`](crate::Error::is_not_found) is
-    /// `true` if the ID doesn't exist, or
-    /// [`is_unauthorized`](crate::Error::is_unauthorized) if a signed token
-    /// is required; otherwise as for any request.
+    /// An error for which [`is_not_found`](crate::Error::is_not_found) is `true` if the ID doesn't
+    /// exist, or [`is_unauthorized`](crate::Error::is_unauthorized) if a signed token is required;
+    /// otherwise as for any request.
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -684,11 +715,9 @@ impl<'a> LiveInputs<'a> {
     pub async fn lifecycle(&self, delivery: &Delivery, id: impl AsRef<str>) -> Result<Lifecycle> {
         let id = id.as_ref();
         crate::types::require_non_empty("live input or video ID", id)?;
-        // API quirk (observed 2026-10-21): this endpoint isn't in the API
-        // reference. Unknown IDs get a plain-text `404 not found`, which
-        // `public_json` turns into an `Error::Api` with status 404; the
-        // response also has undocumented `status`, `chunked` and `unstable`
-        // fields.
+        // API quirk (observed 2026-10-21): this endpoint isn't in the API reference. Unknown IDs
+        // get a plain-text `404 not found`, which `public_json` turns into an `Error::Api` with
+        // status 404; the response also has undocumented `status`, `chunked` and `unstable` fields.
         self.client.inner.public_json(delivery.lifecycle(id)).await
     }
 }
@@ -712,8 +741,8 @@ impl fmt::Debug for CreateLiveInputRequest<'_> {
 }
 
 impl CreateLiveInputRequest<'_> {
-    /// Sets an `Idempotency-Key` (at most 255 characters), so retrying a
-    /// request whose response was lost doesn't create a second input.
+    /// Sets an `Idempotency-Key` (at most 255 characters), so retrying a request whose response was
+    /// lost doesn't create a second input.
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -736,9 +765,8 @@ impl CreateLiveInputRequest<'_> {
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`](crate::Error::InvalidInput) for invalid
-    /// settings or an invalid idempotency key; otherwise as for any API
-    /// call.
+    /// [`Error::InvalidInput`](crate::Error::InvalidInput) for invalid settings or an invalid
+    /// idempotency key; otherwise as for any API call.
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -768,6 +796,10 @@ impl<'a> LiveOutputs<'a> {
     ///
     /// `GET /accounts/{account_id}/stream/live_inputs/{live_input_id}/outputs`
     ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
     /// let outputs = client.live_outputs().list(&"66be4bf738797e01e1fca35a7bdecdcd".into()).await?;
@@ -779,13 +811,18 @@ impl<'a> LiveOutputs<'a> {
         Ok(list.unwrap_or_default())
     }
 
-    /// Adds an output that restreams the input to `url` (RTMP(S) or SRT)
-    /// with `stream_key`. New outputs are enabled.
+    /// Adds an output that restreams the input to `url` (RTMP(S) or SRT) with `stream_key`. New
+    /// outputs are enabled.
     ///
-    /// Cloudflare checks that the destination responds when the output is
-    /// created, and rejects unreachable URLs with error code 10010.
+    /// Cloudflare checks that the destination responds when the output is created, and rejects
+    /// unreachable URLs with error code 10010.
     ///
     /// `POST /accounts/{account_id}/stream/live_inputs/{live_input_id}/outputs`
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`](crate::Error::InvalidInput) if `url` is empty; otherwise as for any
+    /// API call (see [Errors and retries](crate#errors-and-retries)).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -817,6 +854,10 @@ impl<'a> LiveOutputs<'a> {
     ///
     /// `PUT /accounts/{account_id}/stream/live_inputs/{live_input_id}/outputs/{output_id}`
     ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
     /// let output = client
@@ -842,6 +883,10 @@ impl<'a> LiveOutputs<'a> {
     /// Deletes an output.
     ///
     /// `DELETE /accounts/{account_id}/stream/live_inputs/{live_input_id}/outputs/{output_id}`
+    ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -870,7 +915,7 @@ mod tests {
             serde_json::from_str::<LiveInput>(json).unwrap().status
         };
         assert_eq!(parse(r#"{"status": null}"#), None);
-        assert_eq!(parse(r#"{}"#), None);
+        assert_eq!(parse(r"{}"), None);
         assert_eq!(
             parse(r#"{"status": "connected"}"#),
             Some(LiveInputStatus::Connected)

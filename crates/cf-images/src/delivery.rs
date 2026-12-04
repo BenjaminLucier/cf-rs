@@ -1,7 +1,7 @@
 //! Delivery URL builder (no HTTP).
 //!
-//! Images are served from `https://imagedelivery.net/{account_hash}/{image_id}/{variant}`.
-//! The account hash is **not** the account ID: see [`AccountHash`].
+//! Images are served from `https://imagedelivery.net/{account_hash}/{image_id}/{variant}`. The
+//! account hash is **not** the account ID: see [`AccountHash`].
 
 use std::fmt;
 
@@ -45,6 +45,7 @@ impl Delivery {
     /// ```
     /// let delivery = cf_images::Delivery::new(cf_images::AccountHash::new("hash"));
     /// ```
+    #[expect(clippy::missing_panics_doc, reason = "parses a constant URL")]
     pub fn new(account_hash: AccountHash) -> Self {
         Self {
             base: Url::parse(DEFAULT_DELIVERY_BASE).expect("DEFAULT_DELIVERY_BASE is a valid URL"),
@@ -112,10 +113,10 @@ impl Delivery {
         self.build(image_id, variant.as_str())
     }
 
-    /// The URL of `image_id` resized on the fly with
-    /// [flexible variant](https://developers.cloudflare.com/images/transform-images/flexible-variants/)
-    /// options. Flexible variants must be enabled for the account, and don't
-    /// work for images that require signed URLs unless the URL is signed.
+    /// The URL of `image_id` resized on the fly with [flexible
+    /// variant](https://developers.cloudflare.com/images/transform-images/flexible-variants/)
+    /// options. Flexible variants must be enabled for the account, and don't work for images that
+    /// require signed URLs unless the URL is signed.
     ///
     /// ```
     /// use cf_images::{AccountHash, Delivery, Fit, FlexibleVariant};
@@ -141,8 +142,8 @@ impl Delivery {
     }
 }
 
-/// Options for a flexible variant, rendered as comma-separated `key=value`
-/// pairs in the order they were set (e.g. `w=400,h=300,fit=cover`).
+/// Options for a flexible variant, rendered as comma-separated `key=value` pairs in the order they
+/// were set (e.g. `w=400,h=300,fit=cover`).
 ///
 /// ```
 /// use cf_images::FlexibleVariant;
@@ -166,13 +167,13 @@ impl FlexibleVariant {
         Self::default()
     }
 
-    /// Sets an arbitrary option (`key=value`), replacing an earlier value for
-    /// the same key.
+    /// Sets an arbitrary option (`key=value`), replacing an earlier value for the same key.
     ///
     /// ```
     /// let v = cf_images::FlexibleVariant::new().option("rotate", 90);
     /// assert_eq!(v.to_string(), "rotate=90");
     /// ```
+    #[must_use]
     pub fn option(mut self, key: impl Into<String>, value: impl fmt::Display) -> Self {
         let key = key.into();
         let value = value.to_string();
@@ -188,6 +189,7 @@ impl FlexibleVariant {
     /// ```
     /// assert_eq!(cf_images::FlexibleVariant::new().width(400).to_string(), "w=400");
     /// ```
+    #[must_use]
     pub fn width(self, px: u32) -> Self {
         self.option("w", px)
     }
@@ -197,6 +199,7 @@ impl FlexibleVariant {
     /// ```
     /// assert_eq!(cf_images::FlexibleVariant::new().height(300).to_string(), "h=300");
     /// ```
+    #[must_use]
     pub fn height(self, px: u32) -> Self {
         self.option("h", px)
     }
@@ -208,6 +211,7 @@ impl FlexibleVariant {
     ///
     /// assert_eq!(FlexibleVariant::new().fit(Fit::ScaleDown).to_string(), "fit=scale-down");
     /// ```
+    #[must_use]
     pub fn fit(self, fit: Fit) -> Self {
         match crate::types::wire_str(&fit) {
             Some(fit) => self.option("fit", fit),
@@ -220,6 +224,7 @@ impl FlexibleVariant {
     /// ```
     /// assert_eq!(cf_images::FlexibleVariant::new().quality(75).to_string(), "q=75");
     /// ```
+    #[must_use]
     pub fn quality(self, quality: u8) -> Self {
         self.option("q", quality)
     }
@@ -229,6 +234,7 @@ impl FlexibleVariant {
     /// ```
     /// assert_eq!(cf_images::FlexibleVariant::new().format("avif").to_string(), "f=avif");
     /// ```
+    #[must_use]
     pub fn format(self, format: impl fmt::Display) -> Self {
         self.option("f", format)
     }
@@ -238,6 +244,7 @@ impl FlexibleVariant {
     /// ```
     /// assert_eq!(cf_images::FlexibleVariant::new().dpr(2.0).to_string(), "dpr=2");
     /// ```
+    #[must_use]
     pub fn dpr(self, dpr: f32) -> Self {
         self.option("dpr", dpr)
     }
@@ -247,6 +254,7 @@ impl FlexibleVariant {
     /// ```
     /// assert_eq!(cf_images::FlexibleVariant::new().gravity("auto").to_string(), "gravity=auto");
     /// ```
+    #[must_use]
     pub fn gravity(self, gravity: impl fmt::Display) -> Self {
         self.option("gravity", gravity)
     }
@@ -256,6 +264,7 @@ impl FlexibleVariant {
     /// ```
     /// assert_eq!(cf_images::FlexibleVariant::new().blur(20).to_string(), "blur=20");
     /// ```
+    #[must_use]
     pub fn blur(self, radius: u8) -> Self {
         self.option("blur", radius)
     }

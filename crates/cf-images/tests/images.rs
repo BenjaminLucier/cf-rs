@@ -1,3 +1,5 @@
+//! The image endpoints, against a mock of the Cloudflare API.
+
 mod common;
 
 use bytes::Bytes;
@@ -141,8 +143,8 @@ async fn get_image() {
 #[tokio::test]
 async fn custom_ids_with_slashes_are_one_encoded_segment() {
     let (server, client) = setup().await;
-    // `/` inside an ID is percent-encoded so it stays one path segment.
-    // wiremock matches on the decoded path, so check the raw URL instead.
+    // `/` inside an ID is percent-encoded so it stays one path segment. wiremock matches on the
+    // decoded path, so check the raw URL instead.
     mock("GET", "/v1/products%2F42")
         .respond_with(success(fixture("image.json")))
         .mount(&server)
@@ -289,7 +291,7 @@ async fn blob_error_with_non_json_body() {
         .await;
     let err = client.images().blob(&"x".into()).await.unwrap_err();
     assert_eq!(err.status(), Some(500));
-    assert!(err.api_errors().is_empty());
+    assert_eq!(err.api_errors(), []);
 }
 
 #[tokio::test]
@@ -347,13 +349,12 @@ async fn list_v2_without_options_sends_no_query() {
         .mount(&server)
         .await;
     let page = client.images().list().send().await.unwrap();
-    assert!(page.images.is_empty());
+    assert_eq!(page.images, [] as [cf_images::Image; 0]);
     assert_eq!(page.continuation_token, None);
     assert_eq!(only_request(&server).await.url.query(), None);
 }
 
-/// Matches requests whose `continuation_token` query param equals `token`
-/// (`None`: param absent).
+/// Matches requests whose `continuation_token` query param equals `token` (`None`: param absent).
 struct Token(Option<&'static str>);
 
 impl Match for Token {
@@ -462,7 +463,7 @@ async fn metadata_keys() {
 }
 
 #[tokio::test]
-#[allow(deprecated)]
+#[expect(deprecated, reason = "covers the deprecated v1 list endpoint")]
 async fn list_v1_uses_page_numbers() {
     let (server, client) = setup().await;
     mock("GET", "/v1")

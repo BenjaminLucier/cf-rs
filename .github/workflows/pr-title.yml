@@ -1,8 +1,7 @@
 name: PR title
 
-# Squash merges use the PR title as the commit message, and release-plz reads
-# commit messages (feat/fix/perf trigger releases), so the title must be a
-# Conventional Commit.
+# Squash merges use the PR title as the commit message, and release-plz reads commit messages
+# (feat/fix/perf trigger releases), so the title must be a Conventional Commit.
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened]

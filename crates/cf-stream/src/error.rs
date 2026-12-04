@@ -13,8 +13,8 @@ type BoxError = Box<dyn std::error::Error + Send + Sync + 'static>;
 
 /// Everything that can go wrong when calling the Cloudflare Stream API.
 ///
-/// The enum and its struct variants are `#[non_exhaustive]`, so matches need a
-/// wildcard arm and `..` in struct patterns:
+/// The enum and its struct variants are `#[non_exhaustive]`, so matches need a wildcard arm and
+/// `..` in struct patterns:
 ///
 /// ```
 /// # fn handle(err: cf_stream::Error) {
@@ -29,20 +29,20 @@ type BoxError = Box<dyn std::error::Error + Send + Sync + 'static>;
 #[derive(Debug, thiserror::Error)]
 #[non_exhaustive]
 pub enum Error {
-    /// The request couldn't be sent or the response couldn't be read
-    /// (connection failure, timeout, TLS error, ...).
+    /// The request couldn't be sent or the response couldn't be read (connection failure, timeout,
+    /// TLS error, ...).
     #[error("HTTP request failed")]
     Http(#[source] reqwest::Error),
 
-    /// Cloudflare returned an error: a non-2xx status, or a response
-    /// envelope with `"success": false`.
+    /// Cloudflare returned an error: a non-2xx status, or a response envelope with
+    /// `"success": false`.
     #[error("Cloudflare API error (HTTP {status}): {}", DisplayErrors(errors))]
     #[non_exhaustive]
     Api {
         /// The HTTP status code.
         status: u16,
-        /// The entries of the envelope's `errors` array. Empty if the body
-        /// wasn't a Cloudflare error envelope.
+        /// The entries of the envelope's `errors` array. Empty if the body wasn't a Cloudflare
+        /// error envelope.
         errors: Vec<ApiError>,
         /// The parsed `Retry-After` header, if present.
         retry_after: Option<Duration>,
@@ -59,8 +59,8 @@ pub enum Error {
         source: BoxError,
     },
 
-    /// The request was rejected before being sent, for example because of an
-    /// empty identifier, unserializable metadata or an invalid base URL.
+    /// The request was rejected before being sent, for example because of an empty identifier,
+    /// unserializable metadata or an invalid base URL.
     #[error("invalid input: {0}")]
     InvalidInput(String),
 }
@@ -125,8 +125,8 @@ impl Error {
         self.status() == Some(429)
     }
 
-    /// `true` for HTTP 401 or 403. Cloudflare returns 403 for an invalid
-    /// token as well as for a token lacking the Stream permission.
+    /// `true` for HTTP 401 or 403. Cloudflare returns 403 for an invalid token as well as for a
+    /// token lacking the Stream permission.
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) {

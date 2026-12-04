@@ -1,9 +1,8 @@
 //! Delivery URL builder (no HTTP).
 //!
-//! Videos are served from `https://customer-{code}.cloudflarestream.com/{id}/...`,
-//! where `{id}` is a video ID, a live input ID, or a signed token that
-//! replaces the ID for videos requiring signed URLs. The customer code is
-//! **not** the account ID: see [`CustomerCode`].
+//! Videos are served from `https://customer-{code}.cloudflarestream.com/{id}/...`, where `{id}` is
+//! a video ID, a live input ID, or a signed token that replaces the ID for videos requiring signed
+//! URLs. The customer code is **not** the account ID: see [`CustomerCode`].
 
 use std::fmt;
 use std::time::Duration;
@@ -40,8 +39,8 @@ impl Delivery {
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] if the code is empty or contains anything but
-    /// ASCII letters and digits.
+    /// [`Error::InvalidInput`] if the code is empty or contains anything but ASCII letters and
+    /// digits.
     ///
     /// ```
     /// # fn run() -> cf_stream::Result<()> {
@@ -49,6 +48,10 @@ impl Delivery {
     /// assert!(cf_stream::Delivery::new(cf_stream::CustomerCode::new("evil.example.com/")).is_err());
     /// # Ok(()) }
     /// ```
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "taking a reference would break the public API"
+    )]
     pub fn new(code: CustomerCode) -> Result<Self> {
         let code = code.as_str();
         if code.is_empty() || !code.chars().all(|c| c.is_ascii_alphanumeric()) {
@@ -117,9 +120,8 @@ impl Delivery {
         self.build(id_or_token.as_ref(), &["manifest", "video.mpd"])
     }
 
-    /// The Stream Player embed URL (`{id}/iframe`), for an `<iframe>`.
-    /// Player options such as `autoplay` or `muted` can be appended as query
-    /// parameters.
+    /// The Stream Player embed URL (`{id}/iframe`), for an `<iframe>`. Player options such as
+    /// `autoplay` or `muted` can be appended as query parameters.
     ///
     /// ```
     /// # fn run() -> cf_stream::Result<()> {
@@ -145,10 +147,9 @@ impl Delivery {
         self.build(id_or_token.as_ref(), &["watch"])
     }
 
-    /// The live status URL (`{id}/lifecycle`): JSON saying whether the
-    /// input is broadcasting and which video holds the current broadcast.
-    /// It needs no API token and allows any origin, so a web player can
-    /// poll it directly. Fetch it with
+    /// The live status URL (`{id}/lifecycle`): JSON saying whether the input is broadcasting and
+    /// which video holds the current broadcast. It needs no API token and allows any origin, so a
+    /// web player can poll it directly. Fetch it with
     /// [`LiveInputs::lifecycle`](crate::LiveInputs::lifecycle).
     ///
     /// ```
@@ -182,9 +183,8 @@ impl Delivery {
         url
     }
 
-    /// An animated GIF thumbnail (`{id}/thumbnails/thumbnail.gif`), using
-    /// the options' [`duration`](ThumbnailOptions::duration) and
-    /// [`fps`](ThumbnailOptions::fps).
+    /// An animated GIF thumbnail (`{id}/thumbnails/thumbnail.gif`), using the options'
+    /// [`duration`](ThumbnailOptions::duration) and [`fps`](ThumbnailOptions::fps).
     ///
     /// ```
     /// use std::time::Duration;
@@ -209,15 +209,14 @@ impl Delivery {
         url
     }
 
-    /// A download (`{id}/downloads/default.mp4` or `.../audio.m4a`). Create
-    /// the rendition first with [`Downloads::create`](crate::Downloads::create).
-    /// `filename` (without extension) sets the name the browser saves it as.
+    /// A download (`{id}/downloads/default.mp4` or `.../audio.m4a`). Create the rendition first
+    /// with [`Downloads::create`](crate::Downloads::create). `filename` (without extension) sets
+    /// the name the browser saves it as.
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] if `filename` is empty, longer than 120
-    /// characters, or contains anything but ASCII letters, digits, `-` and
-    /// `_`.
+    /// [`Error::InvalidInput`] if `filename` is empty, longer than 120 characters, or contains
+    /// anything but ASCII letters, digits, `-` and `_`.
     ///
     /// ```
     /// use cf_stream::{CustomerCode, Delivery, DownloadType};
@@ -278,15 +277,13 @@ pub enum ThumbnailFit {
     Scale,
     /// Fit within the size and fill the rest with black.
     Fill,
-    /// A value this version of the crate doesn't recognize. Ignored when
-    /// building URLs.
+    /// A value this version of the crate doesn't recognize. Ignored when building URLs.
     #[serde(other, skip_serializing)]
     Unknown,
 }
 
-/// Options for [`Delivery::thumbnail`] and
-/// [`Delivery::animated_thumbnail`]. Unset options use Cloudflare's
-/// defaults (the first frame, 640×640, cropped).
+/// Options for [`Delivery::thumbnail`] and [`Delivery::animated_thumbnail`]. Unset options use
+/// Cloudflare's defaults (the first frame, 640×640, cropped).
 ///
 /// ```
 /// use std::time::Duration;
@@ -319,6 +316,7 @@ impl ThumbnailOptions {
     /// ```
     /// let o = cf_stream::ThumbnailOptions::new().time(std::time::Duration::from_secs(5));
     /// ```
+    #[must_use]
     pub fn time(mut self, at: Duration) -> Self {
         self.time = Some(at);
         self
@@ -329,6 +327,7 @@ impl ThumbnailOptions {
     /// ```
     /// let o = cf_stream::ThumbnailOptions::new().width(480);
     /// ```
+    #[must_use]
     pub fn width(mut self, px: u32) -> Self {
         self.width = Some(px);
         self
@@ -339,39 +338,40 @@ impl ThumbnailOptions {
     /// ```
     /// let o = cf_stream::ThumbnailOptions::new().height(270);
     /// ```
+    #[must_use]
     pub fn height(mut self, px: u32) -> Self {
         self.height = Some(px);
         self
     }
 
-    /// How the image is fitted to the size. [`ThumbnailFit::Unknown`] is
-    /// ignored.
+    /// How the image is fitted to the size. [`ThumbnailFit::Unknown`] is ignored.
     ///
     /// ```
     /// let o = cf_stream::ThumbnailOptions::new().fit(cf_stream::ThumbnailFit::Clip);
     /// ```
+    #[must_use]
     pub fn fit(mut self, fit: ThumbnailFit) -> Self {
         self.fit = Some(fit);
         self
     }
 
-    /// Length of an animated thumbnail (default 5 seconds). Ignored for
-    /// still thumbnails.
+    /// Length of an animated thumbnail (default 5 seconds). Ignored for still thumbnails.
     ///
     /// ```
     /// let o = cf_stream::ThumbnailOptions::new().duration(std::time::Duration::from_secs(3));
     /// ```
+    #[must_use]
     pub fn duration(mut self, length: Duration) -> Self {
         self.duration = Some(length);
         self
     }
 
-    /// Frames per second of an animated thumbnail (default 8). Ignored for
-    /// still thumbnails.
+    /// Frames per second of an animated thumbnail (default 8). Ignored for still thumbnails.
     ///
     /// ```
     /// let o = cf_stream::ThumbnailOptions::new().fps(12);
     /// ```
+    #[must_use]
     pub fn fps(mut self, fps: u32) -> Self {
         self.fps = Some(fps);
         self

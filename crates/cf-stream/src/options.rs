@@ -1,5 +1,5 @@
-//! Settings shared by the requests that create a video: copy from a URL,
-//! clip, and direct creator uploads.
+//! Settings shared by the requests that create a video: copy from a URL, clip, and direct creator
+//! uploads.
 
 use std::time::SystemTime;
 
@@ -52,14 +52,13 @@ impl VideoOptions {
     }
 }
 
-/// Generates the setters for [`VideoOptions`] on a request builder with an
-/// `options: VideoOptions` field. `$example` is an expression that creates
-/// the builder from a `client: cf_stream::Client`, used in the doctests.
+/// Generates the setters for [`VideoOptions`] on a request builder with an `options: VideoOptions`
+/// field. `$example` is an expression that creates the builder from a `client: cf_stream::Client`,
+/// used in the doctests.
 macro_rules! video_option_setters {
     ($example:literal) => {
-        /// Attaches user metadata (any JSON-serializable value). Setting a
-        /// `name` key names the video in the dashboard. Serialization errors
-        /// are reported by `send`.
+        /// Attaches user metadata (any JSON-serializable value). Setting a `name` key names the
+        /// video in the dashboard. Serialization errors are reported by `send`.
         ///
         #[doc = concat!(
             "```no_run\n# async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {\nlet video = ",
@@ -71,8 +70,8 @@ macro_rules! video_option_setters {
             self
         }
 
-        /// Sets the `creator` field, a user-defined identifier for the
-        /// media creator (at most 64 characters).
+        /// Sets the `creator` field, a user-defined identifier for the media creator (at most 64
+        /// characters).
         ///
         #[doc = concat!(
             "```no_run\n# async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {\nlet video = ",
@@ -85,8 +84,8 @@ macro_rules! video_option_setters {
         }
 
         /// Requires a signed token to play the video. See
-        /// [`Videos::create_token`](crate::Videos::create_token) and
-        /// `TokenSigner` (feature `signing`).
+        /// [`Videos::create_token`](crate::Videos::create_token) and `TokenSigner` (feature
+        /// `signing`).
         ///
         #[doc = concat!(
             "```no_run\n# async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {\nlet video = ",
@@ -98,8 +97,8 @@ macro_rules! video_option_setters {
             self
         }
 
-        /// Restricts the origins allowed to embed the video, e.g.
-        /// `example.com` or `*.example.com`. An empty list allows any origin.
+        /// Restricts the origins allowed to embed the video, e.g. `example.com` or `*.example.com`.
+        /// An empty list allows any origin.
         ///
         #[doc = concat!(
             "```no_run\n# async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {\nlet video = ",
@@ -115,9 +114,8 @@ macro_rules! video_option_setters {
             self
         }
 
-        /// Takes the default thumbnail at this fraction of the video's
-        /// duration (`0.0` to `1.0`). Out-of-range values are reported by
-        /// `send`.
+        /// Takes the default thumbnail at this fraction of the video's duration (`0.0` to `1.0`).
+        /// Out-of-range values are reported by `send`.
         ///
         #[doc = concat!(
             "```no_run\n# async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {\nlet video = ",
@@ -129,8 +127,8 @@ macro_rules! video_option_setters {
             self
         }
 
-        /// Deletes the video automatically at this time. Cloudflare requires
-        /// it to be at least 30 days after upload.
+        /// Deletes the video automatically at this time. Cloudflare requires it to be at least 30
+        /// days after upload.
         ///
         #[doc = concat!(
             "```no_run\n# async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {\nuse std::time::{Duration, SystemTime};\n\nlet video = ",

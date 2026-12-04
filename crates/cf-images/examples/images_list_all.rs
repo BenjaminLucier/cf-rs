@@ -29,7 +29,7 @@ async fn main() -> anyhow::Result<()> {
         count += 1;
         println!(
             "{}\t{}\t{}",
-            image.id.as_ref().map(|i| i.as_str()).unwrap_or("-"),
+            image.id.as_ref().map_or("-", cf_images::ImageId::as_str),
             image.uploaded.as_deref().unwrap_or("-"),
             image.filename.as_deref().unwrap_or("-"),
         );

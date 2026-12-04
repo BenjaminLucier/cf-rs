@@ -1,6 +1,5 @@
-//! Compile-time checks that the client is thread-safe and every returned
-//! future and stream is `Send`, so they can be spawned on a multi-threaded
-//! runtime.
+//! Compile-time checks that the client is thread-safe and every returned future and stream is
+//! `Send`, so they can be spawned on a multi-threaded runtime.
 
 use cf_stream::*;
 
@@ -25,8 +24,7 @@ fn client_is_send_sync_clone() {
     }
 }
 
-#[allow(dead_code, unused_must_use)]
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments, reason = "one parameter per ID type")]
 fn futures_are_send(
     client: &Client,
     video: &VideoId,

@@ -1,3 +1,5 @@
+//! The watermark endpoints, against a mock of the Cloudflare API.
+
 mod common;
 
 use cf_stream::{Error, WatermarkPosition, WatermarkSource};

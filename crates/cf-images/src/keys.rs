@@ -1,10 +1,10 @@
-//! Signing key endpoints. Signing keys sign delivery URLs for private images
-//! (see `UrlSigner`, feature `signing`).
+//! Signing key endpoints. Signing keys sign delivery URLs for private images (see `UrlSigner`,
+//! feature `signing`).
 
 use std::fmt;
 
 use reqwest::Method;
-use secrecy::{ExposeSecret, SecretString};
+use secrecy::SecretString;
 use serde::Deserialize;
 
 use crate::client::Client;
@@ -30,8 +30,7 @@ pub struct SigningKey {
 }
 
 impl SigningKey {
-    /// Exposes the secret key value, e.g. to build a `UrlSigner` (feature
-    /// `signing`).
+    /// Exposes the secret key value, e.g. to build a `UrlSigner` (feature `signing`).
     ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {
@@ -40,7 +39,9 @@ impl SigningKey {
     /// # Ok(()) }
     /// ```
     pub fn value(&self) -> Option<&str> {
-        self.value.as_ref().map(|v| v.expose_secret())
+        self.value
+            .as_ref()
+            .map(secrecy::ExposeSecret::expose_secret)
     }
 }
 
@@ -68,6 +69,10 @@ impl<'a> SigningKeys<'a> {
     ///
     /// `GET /accounts/{account_id}/images/v1/keys`
     ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {
     /// for key in client.signing_keys().list().await? {
@@ -84,10 +89,14 @@ impl<'a> SigningKeys<'a> {
         Ok(list.keys)
     }
 
-    /// Creates a signing key (or rotates it, if one with this name exists).
-    /// Returns all of the account's keys afterwards.
+    /// Creates a signing key (or rotates it, if one with this name exists). Returns all of the
+    /// account's keys afterwards.
     ///
     /// `PUT /accounts/{account_id}/images/v1/keys/{signing_key_name}`
+    ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
     ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {
@@ -103,6 +112,10 @@ impl<'a> SigningKeys<'a> {
     /// Deletes a signing key. Returns the remaining keys.
     ///
     /// `DELETE /accounts/{account_id}/images/v1/keys/{signing_key_name}`
+    ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
     ///
     /// ```no_run
     /// # async fn run(client: cf_images::Client) -> cf_images::Result<()> {

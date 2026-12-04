@@ -1,3 +1,5 @@
+//! The direct creator upload endpoints, against a mock of the Cloudflare API.
+
 mod common;
 
 use std::time::{Duration, UNIX_EPOCH};

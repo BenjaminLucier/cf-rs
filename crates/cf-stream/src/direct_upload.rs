@@ -1,6 +1,5 @@
-//! Direct creator uploads (one-time upload URLs that let an end user upload
-//! a video straight to Cloudflare without seeing your API token) and tus
-//! resumable upload creation.
+//! Direct creator uploads (one-time upload URLs that let an end user upload a video straight to
+//! Cloudflare without seeing your API token) and tus resumable upload creation.
 
 use std::time::{Duration, SystemTime};
 
@@ -26,10 +25,9 @@ pub struct DirectUploads<'a> {
 
 /// A one-time upload URL.
 ///
-/// The end user uploads with a single `multipart/form-data` `POST` to
-/// `upload_url`, with the video (at most 200 MB) in a part named `file`. No
-/// authentication is needed for that request. The URL also accepts tus
-/// uploads for larger files.
+/// The end user uploads with a single `multipart/form-data` `POST` to `upload_url`, with the video
+/// (at most 200 MB) in a part named `file`. No authentication is needed for that request. The URL
+/// also accepts tus uploads for larger files.
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
@@ -47,20 +45,18 @@ pub struct DirectUpload {
 
 /// A resumable (tus) upload created by [`DirectUploads::create_tus`].
 ///
-/// Send the file to [`location`](Self::location) with any
-/// [tus 1.0](https://tus.io/protocols/resumable-upload) client: `PATCH`
-/// requests with `Tus-Resumable: 1.0.0`, `Upload-Offset` and
-/// `Content-Type: application/offset+octet-stream`, in chunks of at least
-/// 5 MiB that are multiples of 256 KiB (except the last). Unless the upload
-/// was created with [`direct_user`](TusUploadRequest::direct_user), every
-/// request must also carry your API token as `Authorization: Bearer ...`.
+/// Send the file to [`location`](Self::location) with any [tus
+/// 1.0](https://tus.io/protocols/resumable-upload) client: `PATCH` requests with
+/// `Tus-Resumable: 1.0.0`, `Upload-Offset` and `Content-Type: application/offset+octet-stream`, in
+/// chunks of at least 5 MiB that are multiples of 256 KiB (except the last). Unless the upload was
+/// created with [`direct_user`](TusUploadRequest::direct_user), every request must also carry your
+/// API token as `Authorization: Bearer ...`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct TusUpload {
-    /// The upload URL (the `Location` response header). It is on a
-    /// Cloudflare host, currently
-    /// `edge-production.gateway.api.cloudflare.com` (observed 2026-10-21),
-    /// not `api.cloudflare.com`.
+    /// The upload URL (the `Location` response header). It is on a Cloudflare host, currently
+    /// `edge-production.gateway.api.cloudflare.com` (observed 2026-10-21), not
+    /// `api.cloudflare.com`.
     pub location: Url,
     /// The ID the video will have (the `stream-media-id` response header).
     pub video_id: Option<VideoId>,
@@ -71,10 +67,9 @@ impl<'a> DirectUploads<'a> {
         Self { client }
     }
 
-    /// Starts creating a one-time upload URL for a video of at most
-    /// `max_duration_secs` seconds (1 to 36 000). The duration is reserved
-    /// against the account's storage until the upload is processed or the
-    /// URL expires. Configure the request with the returned builder and call
+    /// Starts creating a one-time upload URL for a video of at most `max_duration_secs` seconds (1
+    /// to 36 000). The duration is reserved against the account's storage until the upload is
+    /// processed or the URL expires. Configure the request with the returned builder and call
     /// [`send`](DirectUploadRequest::send).
     ///
     /// `POST /accounts/{account_id}/stream/direct_upload`
@@ -102,15 +97,15 @@ impl<'a> DirectUploads<'a> {
         }
     }
 
-    /// Starts creating a resumable [tus](https://tus.io) upload of
-    /// `upload_length` bytes, for files over 200 MB. This only creates the
-    /// upload; send the data with any tus client (see [`TusUpload`]).
+    /// Starts creating a resumable [tus](https://tus.io) upload of `upload_length` bytes, for files
+    /// over 200 MB. This only creates the upload; send the data with any tus client (see
+    /// [`TusUpload`]).
     ///
     /// `POST /accounts/{account_id}/stream` (tus creation)
     ///
-    /// With [`direct_user(true)`](TusUploadRequest::direct_user) the
-    /// returned URL is a one-time URL an end user can upload to without
-    /// your API token, e.g. from tus-js-client or Uppy in a browser.
+    /// With [`direct_user(true)`](TusUploadRequest::direct_user) the returned URL is a one-time URL
+    /// an end user can upload to without your API token, e.g. from tus-js-client or Uppy in a
+    /// browser.
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -159,8 +154,7 @@ pub struct DirectUploadRequest<'a> {
 impl DirectUploadRequest<'_> {
     video_option_setters!("client\n    .direct_uploads()\n    .create(3600)");
 
-    /// Sets when the upload URL stops working (the API default is 30
-    /// minutes from now).
+    /// Sets when the upload URL stops working (the API default is 30 minutes from now).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -195,8 +189,8 @@ impl DirectUploadRequest<'_> {
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] if the maximum duration is out of range or a
-    /// setting is invalid; otherwise as for any API call.
+    /// [`Error::InvalidInput`] if the maximum duration is out of range or a setting is invalid;
+    /// otherwise as for any API call.
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -241,8 +235,8 @@ pub struct TusUploadRequest<'a> {
 }
 
 impl TusUploadRequest<'_> {
-    /// Creates a one-time URL for an end user (the `direct_user=true` query
-    /// parameter). The upload to that URL needs no API token.
+    /// Creates a one-time URL for an end user (the `direct_user=true` query parameter). The upload
+    /// to that URL needs no API token.
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -260,8 +254,7 @@ impl TusUploadRequest<'_> {
         self
     }
 
-    /// Sets the video's `creator` (the `Upload-Creator` header, at most 64
-    /// characters).
+    /// Sets the video's `creator` (the `Upload-Creator` header, at most 64 characters).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -302,8 +295,7 @@ impl TusUploadRequest<'_> {
         self
     }
 
-    /// Rejects videos longer than this (1 to 36 000 seconds). Recommended
-    /// for end-user uploads.
+    /// Rejects videos longer than this (1 to 36 000 seconds). Recommended for end-user uploads.
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -361,8 +353,7 @@ impl TusUploadRequest<'_> {
         self
     }
 
-    /// Takes the default thumbnail at this fraction of the duration (`0.0`
-    /// to `1.0`).
+    /// Takes the default thumbnail at this fraction of the duration (`0.0` to `1.0`).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -396,8 +387,7 @@ impl TusUploadRequest<'_> {
         self
     }
 
-    /// Deletes the video automatically at this time (at least 30 days after
-    /// upload).
+    /// Deletes the video automatically at this time (at least 30 days after upload).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -416,8 +406,8 @@ impl TusUploadRequest<'_> {
         self
     }
 
-    /// The `Upload-Metadata` header value: comma-separated `key value`
-    /// pairs with base64-encoded values, and bare keys for flags.
+    /// The `Upload-Metadata` header value: comma-separated `key value` pairs with base64-encoded
+    /// values, and bare keys for flags.
     fn upload_metadata(&self) -> Result<Option<String>> {
         let mut pairs: Vec<String> = Vec::new();
         let mut push = |key: &str, value: &str| {
@@ -462,9 +452,8 @@ impl TusUploadRequest<'_> {
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] if the length is zero or a setting is
-    /// invalid; [`Error::Decode`] if the response has no valid `Location`
-    /// header; otherwise as for any API call.
+    /// [`Error::InvalidInput`] if the length is zero or a setting is invalid; [`Error::Decode`] if
+    /// the response has no valid `Location` header; otherwise as for any API call.
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {

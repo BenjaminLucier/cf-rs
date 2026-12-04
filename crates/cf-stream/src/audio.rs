@@ -46,8 +46,7 @@ pub enum AudioTrackStatus {
     Unknown,
 }
 
-/// Changes to apply with [`AudioTracks::update`]. Unset fields are left
-/// unchanged.
+/// Changes to apply with [`AudioTracks::update`]. Unset fields are left unchanged.
 ///
 /// ```
 /// let update = cf_stream::UpdateAudioTrack::new().label("English").default(true);
@@ -74,6 +73,7 @@ impl UpdateAudioTrack {
     /// ```
     /// let update = cf_stream::UpdateAudioTrack::new().label("Deutsch");
     /// ```
+    #[must_use]
     pub fn label(mut self, label: impl Into<String>) -> Self {
         self.label = Some(label.into());
         self
@@ -84,6 +84,7 @@ impl UpdateAudioTrack {
     /// ```
     /// let update = cf_stream::UpdateAudioTrack::new().default(true);
     /// ```
+    #[must_use]
     pub fn default(mut self, default: bool) -> Self {
         self.default = Some(default);
         self
@@ -105,6 +106,10 @@ impl<'a> AudioTracks<'a> {
     ///
     /// `GET /accounts/{account_id}/stream/{video_id}/audio`
     ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
+    ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
     /// let tracks = client.audio_tracks().list(&"ea95132c15732412d22c1476fa83f27a".into()).await?;
@@ -116,10 +121,15 @@ impl<'a> AudioTracks<'a> {
         Ok(list.map(|l| l.audio).unwrap_or_default())
     }
 
-    /// Adds an audio track that Cloudflare downloads from `url`. The label
-    /// must be unique for the video.
+    /// Adds an audio track that Cloudflare downloads from `url`. The label must be unique for the
+    /// video.
     ///
     /// `POST /accounts/{account_id}/stream/{video_id}/audio/copy`
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`](crate::Error::InvalidInput) if `label` is empty; otherwise as for
+    /// any API call (see [Errors and retries](crate#errors-and-retries)).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -140,6 +150,10 @@ impl<'a> AudioTracks<'a> {
     /// Renames a track or changes the default track.
     ///
     /// `PATCH /accounts/{account_id}/stream/{video_id}/audio/{audio_id}`
+    ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {
@@ -176,6 +190,10 @@ impl<'a> AudioTracks<'a> {
     /// Deletes a track. The default track can't be deleted.
     ///
     /// `DELETE /accounts/{account_id}/stream/{video_id}/audio/{audio_id}`
+    ///
+    /// # Errors
+    ///
+    /// As for any API call: see [Errors and retries](crate#errors-and-retries).
     ///
     /// ```no_run
     /// # async fn run(client: cf_stream::Client) -> cf_stream::Result<()> {

@@ -10,9 +10,8 @@ pub(crate) enum Body {
     Multipart(Form),
 }
 
-/// One API call. `segments` are relative to `accounts/{account_id}/stream/`
-/// and are percent-encoded individually, so an ID containing `/` stays one
-/// path segment.
+/// One API call. `segments` are relative to `accounts/{account_id}/stream/` and are percent-encoded
+/// individually, so an ID containing `/` stays one path segment.
 pub(crate) struct ApiRequest {
     pub(crate) method: Method,
     pub(crate) segments: Vec<String>,
@@ -40,14 +39,14 @@ impl ApiRequest {
         Self::new(Method::GET, segments)
     }
 
-    pub(crate) fn query(mut self, key: impl Into<String>, value: impl ToString) -> Self {
+    pub(crate) fn query(mut self, key: impl Into<String>, value: &impl ToString) -> Self {
         self.query.push((key.into(), value.to_string()));
         self
     }
 
     pub(crate) fn query_opt(self, key: &str, value: Option<impl ToString>) -> Self {
         match value {
-            Some(v) => self.query(key, v),
+            Some(v) => self.query(key, &v),
             None => self,
         }
     }

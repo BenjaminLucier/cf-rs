@@ -1,5 +1,5 @@
-//! Create a one-time upload URL for an end user, then upload a small file to
-//! it as the end user would (no API token).
+//! Create a one-time upload URL for an end user, then upload a small file to it as the end user
+//! would (no API token).
 //!
 //! ```sh
 //! CF_ACCOUNT_ID=... CF_API_TOKEN=... cargo run --example stream_direct_upload -- video.mp4

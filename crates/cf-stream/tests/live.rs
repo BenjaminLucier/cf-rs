@@ -5,12 +5,10 @@
 //!     cargo test -p cf-stream --all-features --test live -- --ignored --test-threads=1
 //! ```
 //!
-//! The token needs **Account > Stream > Edit**. Set
-//! `CF_STREAM_TEST_VIDEO_URL` to a small, publicly reachable MP4 to also run
-//! the video lifecycle test (it waits for encoding, up to 10 minutes). Every
-//! test deletes what it creates, even when an assertion fails midway. The
-//! account's webhook is never touched, because there is only one per
-//! account.
+//! The token needs **Account > Stream > Edit**. Set `CF_STREAM_TEST_VIDEO_URL` to a small, publicly
+//! reachable MP4 to also run the video lifecycle test (it waits for encoding, up to 10 minutes).
+//! Every test deletes what it creates, even when an assertion fails midway. The account's webhook
+//! is never touched, because there is only one per account.
 
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -47,9 +45,9 @@ enum Resource {
 
 /// Deletes the resource when dropped unless disarmed with `take`.
 ///
-/// Drop can't be async, so the delete runs on a fresh runtime thread with its
-/// own `Client`: reusing the test's client would hand that thread connections
-/// owned by the (blocked) test runtime and deadlock.
+/// Drop can't be async, so the delete runs on a fresh runtime thread with its own `Client`: reusing
+/// the test's client would hand that thread connections owned by the (blocked) test runtime and
+/// deadlock.
 struct Cleanup(Option<Resource>);
 
 impl Cleanup {
@@ -147,8 +145,8 @@ async fn list_date_bounds() -> Result<()> {
         let created = created.clone();
         let name = name.clone();
         async move {
-            // Raw request: the crate's `before`/`after` take a `SystemTime`
-            // with whole seconds, but this needs the exact microseconds.
+            // Raw request: the crate's `before`/`after` take a `SystemTime` with whole seconds, but
+            // this needs the exact microseconds.
             let url = cf_stream::reqwest::Url::parse_with_params(
                 &format!(
                     "https://api.cloudflare.com/client/v4/accounts/{}/stream",
@@ -377,8 +375,7 @@ async fn video_lifecycle() -> Result<()> {
         .delete(&id, DownloadType::Default)
         .await?;
 
-    // Signed playback: the manifest is refused without a token and served
-    // with one.
+    // Signed playback: the manifest is refused without a token and served with one.
     let hls = video.playback.and_then(|p| p.hls).context("playback URL")?;
     let delivery = Delivery::new(customer_code(&hls)?)?;
 

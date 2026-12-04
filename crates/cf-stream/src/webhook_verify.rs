@@ -1,9 +1,9 @@
 //! Webhook signature verification (feature `webhooks`).
 //!
 //! Cloudflare signs each notification with the webhook secret and sends
-//! `Webhook-Signature: time=<unix seconds>,sig1=<hex HMAC-SHA256>`, where the
-//! HMAC covers `"{time}.{raw body}"`. See Cloudflare's
-//! [webhook guide](https://developers.cloudflare.com/stream/manage-video-library/using-webhooks/).
+//! `Webhook-Signature: time=<unix seconds>,sig1=<hex HMAC-SHA256>`, where the HMAC covers
+//! `"{time}.{raw body}"`. See Cloudflare's [webhook
+//! guide](https://developers.cloudflare.com/stream/manage-video-library/using-webhooks/).
 
 use std::fmt;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -18,11 +18,10 @@ pub const SIGNATURE_HEADER: &str = "Webhook-Signature";
 /// The default maximum age (and clock skew) of a notification.
 const DEFAULT_TOLERANCE: Duration = Duration::from_secs(5 * 60);
 
-/// Verifies the signature of webhook notifications. Its `Debug` output
-/// never contains the secret.
+/// Verifies the signature of webhook notifications. Its `Debug` output never contains the secret.
 ///
-/// Verify against the **raw** request body, before parsing it, then parse
-/// the body as a [`Video`](crate::Video):
+/// Verify against the **raw** request body, before parsing it, then parse the body as a
+/// [`Video`](crate::Video):
 ///
 /// ```
 /// use cf_stream::{Video, WebhookVerifier};
@@ -56,8 +55,8 @@ pub enum WebhookError {
     /// The signature header is missing a part or can't be parsed.
     #[error("malformed webhook signature header")]
     Malformed,
-    /// The signature's time is outside the tolerance window (a stale or
-    /// replayed notification, or a large clock skew).
+    /// The signature's time is outside the tolerance window (a stale or replayed notification, or a
+    /// large clock skew).
     #[error("webhook signature time is outside the tolerance window")]
     Expired,
     /// The signature doesn't match the body and secret.
@@ -66,9 +65,8 @@ pub enum WebhookError {
 }
 
 impl WebhookVerifier {
-    /// A verifier for the secret returned by
-    /// [`Webhooks::set`](crate::Webhooks::set), accepting notifications
-    /// signed at most 5 minutes from now.
+    /// A verifier for the secret returned by [`Webhooks::set`](crate::Webhooks::set), accepting
+    /// notifications signed at most 5 minutes from now.
     ///
     /// ```
     /// let verifier = cf_stream::WebhookVerifier::new("webhook-secret");
@@ -80,26 +78,24 @@ impl WebhookVerifier {
         }
     }
 
-    /// Changes how far the signature time may be from now, in either
-    /// direction.
+    /// Changes how far the signature time may be from now, in either direction.
     ///
     /// ```
     /// let verifier = cf_stream::WebhookVerifier::new("secret")
     ///     .tolerance(std::time::Duration::from_secs(60));
     /// ```
+    #[must_use]
     pub fn tolerance(mut self, tolerance: Duration) -> Self {
         self.tolerance = tolerance;
         self
     }
 
     /// Verifies a notification: `header` is the value of the
-    /// [`Webhook-Signature`](SIGNATURE_HEADER) header and `body` the raw
-    /// request body.
+    /// [`Webhook-Signature`](SIGNATURE_HEADER) header and `body` the raw request body.
     ///
     /// # Errors
     ///
-    /// A [`WebhookError`] if the header is malformed, too old, or the
-    /// signature doesn't match.
+    /// A [`WebhookError`] if the header is malformed, too old, or the signature doesn't match.
     ///
     /// ```
     /// let verifier = cf_stream::WebhookVerifier::new("secret");
@@ -111,6 +107,11 @@ impl WebhookVerifier {
     }
 
     /// Like [`verify`](Self::verify), with an explicit current time.
+    ///
+    /// # Errors
+    ///
+    /// A [`WebhookError`] if the header is malformed, too old at `now`, or the signature doesn't
+    /// match.
     ///
     /// ```
     /// use std::time::{Duration, UNIX_EPOCH};
@@ -169,8 +170,8 @@ impl WebhookVerifier {
 mod tests {
     use super::*;
 
-    // Test vector computed independently of this crate with OpenSSL:
-    //   printf '%s' '1230811200.{"uid":"abc"}' | openssl dgst -sha256 -hmac 'secret'
+    // Test vector computed independently of this crate with OpenSSL: printf '%s'
+    // '1230811200.{"uid":"abc"}' | openssl dgst -sha256 -hmac 'secret'
     const SECRET: &str = "secret";
     const BODY: &[u8] = br#"{"uid":"abc"}"#;
     const SIG: &str = "fbadfae27c910b6fbc5c026838f5c8fac150983bfa63cf14d8df4d52d6d7897a";

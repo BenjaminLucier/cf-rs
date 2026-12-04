@@ -5,8 +5,8 @@
 //!     cargo test -p cf-images --all-features --test live -- --ignored --test-threads=1
 //! ```
 //!
-//! The token needs **Account > Cloudflare Images > Edit**. Every test deletes
-//! what it creates, even when an assertion fails midway.
+//! The token needs **Account > Cloudflare Images > Edit**. Every test deletes what it creates, even
+//! when an assertion fails midway.
 
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -42,9 +42,9 @@ const PNG: &[u8] = &[
 
 /// Deletes the image when dropped unless its `id` is cleared.
 ///
-/// Drop can't be async, so the delete runs on a fresh runtime thread with its
-/// own `Client`: reusing the test's client would hand that thread connections
-/// owned by the (blocked) test runtime and deadlock.
+/// Drop can't be async, so the delete runs on a fresh runtime thread with its own `Client`: reusing
+/// the test's client would hand that thread connections owned by the (blocked) test runtime and
+/// deadlock.
 struct Cleanup {
     id: Option<ImageId>,
 }
@@ -138,11 +138,11 @@ async fn full_lifecycle() -> Result<()> {
             "private image served without signature"
         );
 
-        let signed = signer.sign_for(&url, Duration::from_secs(300))?;
-        let response = http.get(signed.clone()).send().await?;
+        let signed_url = signer.sign_for(&url, Duration::from_secs(300))?;
+        let response = http.get(signed_url.clone()).send().await?;
         assert!(
             response.status().is_success(),
-            "signed URL {signed} returned {}",
+            "signed URL {signed_url} returned {}",
             response.status()
         );
     }
@@ -175,8 +175,8 @@ async fn list_stats_variants_keys() -> Result<()> {
 #[tokio::test]
 #[ignore = "requires Cloudflare credentials"]
 async fn list_pagination() -> Result<()> {
-    // 11 images at 10 per page: the first page has a continuation token,
-    // the last has `null`, and the stream follows it to the end.
+    // 11 images at 10 per page: the first page has a continuation token, the last has `null`, and
+    // the stream follows it to the end.
     let client = client()?;
     let creator = unique("cf-images-live-page-");
     let mut cleanups = Vec::new();

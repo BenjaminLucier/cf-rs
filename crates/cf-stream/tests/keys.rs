@@ -1,3 +1,5 @@
+//! The signing key endpoints, against a mock of the Cloudflare API.
+
 mod common;
 
 use common::*;
@@ -23,7 +25,7 @@ async fn create_returns_redacted_key_material() {
     let debug = format!("{key:?}");
     assert!(!debug.contains("LS0tLS1"), "{debug}");
     assert!(!debug.contains("eyJqd2s"), "{debug}");
-    assert!(only_request(&server).await.body.is_empty());
+    assert_eq!(only_request(&server).await.body, [] as [u8; 0]);
 }
 
 #[tokio::test]

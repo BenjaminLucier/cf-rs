@@ -4,12 +4,11 @@
 //! > supported by Cloudflare, Inc. "Cloudflare" is a trademark of
 //! > Cloudflare, Inc.
 //!
-//! It covers the Stream REST API: videos (upload, copy from a URL, clip,
-//! list, update, delete), direct creator and tus upload creation, captions,
-//! audio tracks, downloads, signing keys, live inputs and outputs (including
-//! [live status](LiveInputs::lifecycle)), watermark profiles and webhooks. It also adds three offline helpers: a
-//! [delivery URL builder](Delivery), [signed playback tokens][`TokenSigner`]
-//! and [webhook signature verification][`WebhookVerifier`].
+//! It covers the Stream REST API: videos (upload, copy from a URL, clip, list, update, delete),
+//! direct creator and tus upload creation, captions, audio tracks, downloads, signing keys, live
+//! inputs and outputs (including [live status](LiveInputs::lifecycle)), watermark profiles and
+//! webhooks. It also adds three offline helpers: a [delivery URL builder](Delivery), [signed
+//! playback tokens][`TokenSigner`] and [webhook signature verification][`WebhookVerifier`].
 //!
 //! [Cloudflare Stream]: https://developers.cloudflare.com/stream/
 //!
@@ -43,11 +42,9 @@
 //!
 //! # Authentication
 //!
-//! Create an [API token] with the **Account > Stream > Edit** permission
-//! (**Read** is enough for read-only use) and pass it to [`Client::new`] or
-//! [`Client::builder`]. The token is held in a
-//! [`SecretString`](secrecy::SecretString) and never appears in `Debug`
-//! output.
+//! Create an [API token] with the **Account > Stream > Edit** permission (**Read** is enough for
+//! read-only use) and pass it to [`Client::new`] or [`Client::builder`]. The token is held in a
+//! [`SecretString`](secrecy::SecretString) and never appears in `Debug` output.
 //!
 //! [API token]: https://developers.cloudflare.com/fundamentals/api/get-started/create-token/
 //!
@@ -60,8 +57,8 @@
 //! | [`AccountId`] | API calls: `api.cloudflare.com/client/v4/accounts/{account_id}/stream/...` | `023e105f4ecef8ad9ca31a8372d0c353` |
 //! | [`CustomerCode`] | Delivery URLs: `customer-{code}.cloudflarestream.com/{video_id}/...` | `m033z5x00ks6nunl` |
 //!
-//! Both are shown in the dashboard. The customer code also appears in the
-//! `playback`, `preview` and `thumbnail` URLs of every [`Video`].
+//! Both are shown in the dashboard. The customer code also appears in the `playback`, `preview` and
+//! `thumbnail` URLs of every [`Video`].
 //!
 //! # Endpoints
 //!
@@ -115,35 +112,32 @@
 //! | [`Webhooks::set`] | `PUT /webhook` |
 //! | [`Webhooks::delete`] | `DELETE /webhook` |
 //!
-//! Not covered: the deprecated `GET /{video_id}/embed` (use
-//! [`Delivery::iframe`]), the legacy untyped `/{video_id}/downloads`
-//! create/delete (use the per-type endpoints), and the usage analytics
-//! endpoint.
+//! Not covered: the deprecated `GET /{video_id}/embed` (use [`Delivery::iframe`]), the legacy
+//! untyped `/{video_id}/downloads` create/delete (use the per-type endpoints), and the usage
+//! analytics endpoint.
 //!
 //! # Large uploads (tus)
 //!
-//! [`Videos::upload`] and direct upload URLs accept files up to 200 MB.
-//! Larger files use the [tus](https://tus.io) resumable upload protocol.
-//! This crate only *creates* tus uploads with
-//! [`DirectUploads::create_tus`], which returns the upload URL and the
-//! future video ID. Sending the data in chunks, resuming and retrying are
-//! left to a tus client, because those choices (buffering, retry policy,
-//! progress reporting, where to persist the upload URL) depend on the
+//! [`Videos::upload`] and direct upload URLs accept files up to 200 MB. Larger files use the
+//! [tus](https://tus.io) resumable upload protocol. This crate only *creates* tus uploads with
+//! [`DirectUploads::create_tus`], which returns the upload URL and the future video ID. Sending the
+//! data in chunks, resuming and retrying are left to a tus client, because those choices
+//! (buffering, retry policy, progress reporting, where to persist the upload URL) depend on the
 //! application:
 //!
 //! - **End users in a browser** (`direct_user(true)`): hand the URL to
-//!   [tus-js-client](https://github.com/tus/tus-js-client) or
-//!   [Uppy](https://uppy.io/docs/tus/).
+//!   [tus-js-client](https://github.com/tus/tus-js-client) or [Uppy](https://uppy.io/docs/tus/).
 //! - **Server-side Rust**: any tus 1.0 client works, such as
-//!   [`tus-uploader`](https://crates.io/crates/tus-uploader); see also the
-//!   tus.io [list of implementations](https://tus.io/implementations).
-//!   Without `direct_user`, every request to the upload URL must also carry
-//!   your API token as `Authorization: Bearer ...`.
-//! - The `stream_tus_upload` example in the repository is a short, copyable upload
-//!   loop built on `reqwest` alone.
+//!   [`tus-uploader`](https://crates.io/crates/tus-uploader); see also the tus.io [list of
+//!   implementations](https://tus.io/implementations). Without `direct_user`, every request to the
+//!   upload URL must also carry your API token as `Authorization: Bearer ...`.
+//! - The `stream_tus_upload` example in the repository is a short, copyable upload loop built on
+//!   `reqwest` alone.
 //!
-//! Cloudflare's guides: [resumable and large files](https://developers.cloudflare.com/stream/uploading-videos/resumable-uploads/)
-//! and [direct creator uploads](https://developers.cloudflare.com/stream/uploading-videos/direct-creator-uploads/).
+//! Cloudflare's guides: [resumable and large
+//! files](https://developers.cloudflare.com/stream/uploading-videos/resumable-uploads/) and [direct
+//! creator
+//! uploads](https://developers.cloudflare.com/stream/uploading-videos/direct-creator-uploads/).
 //!
 //! # Feature flags
 //!
@@ -155,14 +149,13 @@
 //! | `webhooks` | yes | [`WebhookVerifier`] for webhook signatures (adds `hmac`, `sha2`, `hex`). |
 //! | `tracing` | no | A `tracing` span (`cf_stream.request`) around every API request. |
 //!
-//! With neither TLS feature enabled the client can only reach `http://` base
-//! URLs (useful against a local mock server).
+//! With neither TLS feature enabled the client can only reach `http://` base URLs (useful against a
+//! local mock server).
 //!
 //! # Errors and retries
 //!
-//! Every fallible call returns [`Error`]. API errors carry the HTTP status
-//! and Cloudflare's error codes; [`Error::is_not_found`],
-//! [`Error::is_rate_limited`], [`Error::is_unauthorized`] and
+//! Every fallible call returns [`Error`]. API errors carry the HTTP status and Cloudflare's error
+//! codes; [`Error::is_not_found`], [`Error::is_rate_limited`], [`Error::is_unauthorized`] and
 //! [`Error::retry_after`] cover common checks.
 //!
 //! The client doesn't retry. Wrap calls in your own loop where you need it:
@@ -185,19 +178,16 @@
 //! # Ok(()) }
 //! ```
 //!
-//! Only retry creating requests deliberately: if an upload, copy, clip or
-//! direct upload succeeded but its response was lost, retrying creates a
-//! second video. Live inputs accept an
-//! [idempotency key](CreateLiveInputRequest::idempotency_key) for safe
-//! retries. Uploads from a stream can't be replayed, so re-create the
-//! [`UploadSource`] for each attempt.
+//! Only retry creating requests deliberately: if an upload, copy, clip or direct upload succeeded
+//! but its response was lost, retrying creates a second video. Live inputs accept an [idempotency
+//! key](CreateLiveInputRequest::idempotency_key) for safe retries. Uploads from a stream can't be
+//! replayed, so re-create the [`UploadSource`] for each attempt.
 //!
 //! # Stability
 //!
-//! Public structs and enums are `#[non_exhaustive]` so fields and variants can
-//! be added in minor releases. Response models ignore unknown JSON fields and
-//! map unknown enum values to an `Unknown` variant, so additive API changes
-//! don't break deserialization.
+//! Public structs and enums are `#[non_exhaustive]` so fields and variants can be added in minor
+//! releases. Response models ignore unknown JSON fields and map unknown enum values to an `Unknown`
+//! variant, so additive API changes don't break deserialization.
 
 // The crate docs link to items that only exist with some features.
 #![cfg_attr(
@@ -205,8 +195,6 @@
     allow(rustdoc::broken_intra_doc_links)
 )]
 #![cfg_attr(docsrs, feature(doc_cfg))]
-#![deny(missing_docs)]
-#![warn(rust_2018_idioms, unreachable_pub)]
 
 mod access;
 mod audio;
@@ -271,8 +259,8 @@ pub use watermarks::{
 pub use webhook_verify::{SIGNATURE_HEADER, WebhookError, WebhookVerifier};
 pub use webhooks::{Webhook, Webhooks};
 
-/// The `reqwest` version this crate is built on, for [`UploadSource::body`]
-/// and for matching on [`Error::Http`].
+/// The `reqwest` version this crate is built on, for [`UploadSource::body`] and for matching on
+/// [`Error::Http`].
 pub use reqwest;
 /// The `secrecy` version used for the API token, keys and stream secrets.
 pub use secrecy;

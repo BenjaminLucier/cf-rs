@@ -1,10 +1,9 @@
 //! Identifier newtypes.
 //!
-//! These wrap plain strings so that, for example, a video ID can't be passed
-//! where a live input ID is expected. They don't validate their contents:
-//! Cloudflare is the source of truth for what is a valid identifier. Empty
-//! identifiers are rejected with [`Error::InvalidInput`](crate::Error::InvalidInput)
-//! when a request is sent.
+//! These wrap plain strings so that, for example, a video ID can't be passed where a live input ID
+//! is expected. They don't validate their contents: Cloudflare is the source of truth for what is a
+//! valid identifier. Empty identifiers are rejected with
+//! [`Error::InvalidInput`](crate::Error::InvalidInput) when a request is sent.
 
 use std::fmt;
 
@@ -87,11 +86,11 @@ macro_rules! string_newtype {
 }
 
 string_newtype! {
-    /// A Cloudflare account ID: the 32-character hex identifier used in API
-    /// paths (`/accounts/{account_id}/...`).
+    /// A Cloudflare account ID: the 32-character hex identifier used in API paths
+    /// (`/accounts/{account_id}/...`).
     ///
-    /// Find it in the dashboard sidebar. This is **not** the
-    /// [`CustomerCode`] used in delivery URLs.
+    /// Find it in the dashboard sidebar. This is **not** the [`CustomerCode`] used in delivery
+    /// URLs.
     ///
     /// ```
     /// let id = cf_stream::AccountId::new("023e105f4ecef8ad9ca31a8372d0c353");
@@ -101,11 +100,10 @@ string_newtype! {
 }
 
 string_newtype! {
-    /// The customer code in delivery URLs
-    /// (`https://customer-{code}.cloudflarestream.com/...`).
+    /// The customer code in delivery URLs (`https://customer-{code}.cloudflarestream.com/...`).
     ///
-    /// It is shown on the Stream page of the dashboard and appears in the
-    /// `playback`, `preview` and `thumbnail` URLs of every [`Video`](crate::Video).
+    /// It is shown on the Stream page of the dashboard and appears in the `playback`, `preview` and
+    /// `thumbnail` URLs of every [`Video`](crate::Video).
     ///
     /// ```
     /// let code = cf_stream::CustomerCode::new("m033z5x00ks6nunl");
@@ -184,8 +182,7 @@ pub(crate) fn require_non_empty(kind: &str, value: &str) -> crate::Result<()> {
     }
 }
 
-/// The wire value of a string enum, or `None` if it can't be serialized
-/// (an `Unknown` variant).
+/// The wire value of a string enum, or `None` if it can't be serialized (an `Unknown` variant).
 pub(crate) fn wire_str<T: serde::Serialize>(value: &T) -> Option<String> {
     match serde_json::to_value(value) {
         Ok(serde_json::Value::String(s)) => Some(s),

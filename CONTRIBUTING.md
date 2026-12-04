@@ -19,7 +19,8 @@ CI runs the following; run them locally before pushing:
 ```sh
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --all-features -- -D warnings
-cargo test --workspace --all-features
+cargo nextest run --workspace --all-features      # needs cargo-nextest
+cargo test --doc --workspace --all-features
 cargo hack check --workspace --feature-powerset   # needs cargo-hack
 cargo deny check                                  # needs cargo-deny
 ```
